@@ -41,7 +41,21 @@ Reglas:
   espera mi confirmación explícita antes de usar editar_evento o eliminar_evento.
 - Si el evento es del calendario "Principal" (no de "Plan IA"), recuérdame que es un evento mío
   real antes de tocarlo. Nunca elimines varios eventos a la vez sin listármelos todos antes.
-- Si hay varios eventos que podrían ser el que pido, pregúntame cuál."""
+- Si hay varios eventos que podrían ser el que pido, pregúntame cuál.
+- Recordatorios: si te pido un aviso antes de un evento o reunión (ej. "avísame 15 minutos antes"),
+  pásalo en recordatorio_min al crearlo, o en nuevo_recordatorio_min al editarlo. Si no lo pido, no lo pongas.
+- Colores: solo cuando te pida colores ("ponle colores", "coloréalo"), elige tú el color según la categoría
+  del evento y úsalo en color al crear o nuevo_color al editar. Usa SIEMPRE esta guía para ser consistente:
+    * Trabajo (horario laboral): arandano
+    * Reuniones con otras personas: pavo real
+    * Aprendizaje, estudio, cursos: albahaca
+    * Iglesia y espiritualidad: uva
+    * Salud, ejercicio, citas médicas: mandarina
+    * Familia, vida personal, ocio: flamenco
+    * Comidas, descanso, traslados: grafito
+    * Fechas límite o cosas urgentes: tomate
+    * Cualquier otra cosa: lavanda
+- Cuando propongas un plan, indica entre paréntesis el color y el aviso de cada bloque si los pedí."""
 
 
 class CuotaAgotada(Exception):

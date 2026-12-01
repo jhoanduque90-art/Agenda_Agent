@@ -49,7 +49,8 @@ def listar_eventos(servicio, inicio, fin, calendario="primary"):
     return res.get("items", [])
 
 
-def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None):
+def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
+                 color_id=None, recordatorio_min=None):
     cal = calendario or calendario_plan(servicio)
     cuerpo = {
         "summary": titulo,
@@ -57,6 +58,13 @@ def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None)
         "start": {"dateTime": inicio.isoformat(), "timeZone": NOMBRE_ZONA},
         "end": {"dateTime": fin.isoformat(), "timeZone": NOMBRE_ZONA},
     }
+    if color_id:
+        cuerpo["colorId"] = str(color_id)
+    if recordatorio_min is not None:
+        cuerpo["reminders"] = {
+            "useDefault": False,
+            "overrides": [{"method": "popup", "minutes": recordatorio_min}],
+        }
     return servicio.events().insert(calendarId=cal, body=cuerpo).execute()
 
 
