@@ -1,0 +1,7 @@
+.env
+token.json
+credentials.json
+Agente_Agenda/
+__pycache__/
+*.db
+objetivos.json
