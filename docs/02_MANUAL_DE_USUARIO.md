@@ -1,0 +1,191 @@
+# 02 · Manual de usuario — Cómo crear Agenda Bot desde cero
+
+> Asistente personal de agenda por **Telegram**, que entiende texto y notas de voz con **Gemini**
+> y administra tu **Google Calendar**.
+>
+> ⚠️ Los pasos de configuración se reconstruyeron a partir de los archivos del proyecto
+> (`.env`, `credentials.json`, `token.json`, `pyvenv.cfg`, historial de git).
+> Si hiciste algo distinto, corrígelo aquí: este manual es tuyo.
+
+---
+
+## 1. ¿Qué hace?
+
+- Le escribes o le mandas un audio por Telegram: *"mañana a las 3 tengo reunión con Ana, avísame 15 min antes"*.
+- Revisa tu calendario para no cruzar horarios, te **propone** el plan y, cuando dices *"sí"*, lo agenda.
+- También edita y elimina eventos (siempre preguntando antes), pone colores por categoría y recordatorios.
+- Crea sus eventos en un calendario aparte llamado **"Plan IA"**, para no mezclarlos con los tuyos.
+
+---
+
+## 2. Tecnologías usadas
+
+| Tecnología | Versión | Para qué sirve en el proyecto |
+|------------|---------|-------------------------------|
+| **Python** (Microsoft Store) | 3.13 | Lenguaje del bot |
+| **venv** (`Agente_Agenda/`) | — | Entorno virtual: aísla las librerías del proyecto |
+| **python-telegram-bot** | 22.8 | Recibir y enviar mensajes de Telegram (modo *polling*) |
+| **google-genai** | 3.6.1 | SDK oficial de Gemini: chat, herramientas (function calling) y audio |
+| **Gemini** (`GEMINI_MODEL`) | `gemini-3.5-flash-lite` | El LLM: entiende, decide, planifica y transcribe |
+| **google-api-python-client** | 2.202.0 | Cliente de la API de Google Calendar v3 |
+| **google-auth / google-auth-oauthlib** | 2.63 / 1.5 | Inicio de sesión OAuth con tu cuenta de Google |
+| **python-dotenv** | 1.2.4 | Lee las claves del archivo `.env` |
+| **zoneinfo** | (incluido en Python) | Zona horaria `America/Bogota` |
+| **Git** | — | Control de versiones |
+
+### Arquitectura
+
+```mermaid
+flowchart LR
+    TG["📱 Telegram<br/>(tu celular)"] <-->|"Bot API<br/>polling"| BOT["🐍 bot.py<br/>(tu PC)"]
+    BOT <-->|"API key"| GEM["🧠 Gemini API"]
+    BOT --> HER["herramientas.py"] --> GCAL["gcal.py"]
+    GCAL <-->|"OAuth 2.0"| CAL["📅 Google Calendar API"]
+```
+
+### Archivos del proyecto
+
+| Archivo | Qué contiene | ¿Va a git? |
+|---------|--------------|------------|
+| `bot.py` | Bot de Telegram, instrucciones del agente, conexión con Gemini, transcripción de voz | ✅ |
+| `herramientas.py` | Las 4 herramientas que el LLM puede usar (ver, crear, editar, eliminar) | ✅ |
+| `gcal.py` | Conexión y autenticación con Google Calendar; se puede ejecutar solo para probar | ✅ |
+| `requirements.txt` | Lista de librerías con su versión | ✅ |
+| `docs/` | Esta documentación | ✅ |
+| `.env` | Claves: Telegram, tu ID, Gemini, modelo | ❌ **secreto** |
+| `credentials.json` | Identidad de tu app en Google Cloud (client id/secret) | ❌ **secreto** |
+| `token.json` | Permiso ya concedido a tu Google Calendar (se crea solo) | ❌ **secreto** |
+| `Agente_Agenda/` | Entorno virtual (se regenera con `requirements.txt`) | ❌ |
+
+---
+
+## 3. Paso a paso: lo que tuviste que hacer
+
+### Paso 1 · Preparar Python y el entorno virtual
+
+```powershell
+cd D:\Agentes\Agenda_Bot
+python -m venv Agente_Agenda
+Agente_Agenda\Scripts\activate
+pip install python-telegram-bot google-genai google-api-python-client google-auth-oauthlib python-dotenv
+pip freeze > requirements.txt
+```
+
+> 💡 Si PowerShell no deja activar el entorno: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+> En un PC nuevo basta con `pip install -r requirements.txt`.
+
+### Paso 2 · Crear el bot en Telegram (espacio 1)
+
+1. En Telegram, abre **@BotFather** → `/newbot`.
+2. Ponle nombre y un usuario que termine en `bot`.
+3. BotFather te da el **token** → va en `.env` como `TELEGRAM_TOKEN`.
+
+### Paso 3 · Obtener tu ID de usuario de Telegram
+
+El bot solo te responde a ti. Para saber tu ID numérico, escríbele a un bot como **@userinfobot**
+→ va en `.env` como `ALLOWED_USER_ID`.
+
+### Paso 4 · Obtener la clave de Gemini (espacio 2)
+
+1. Entra a **Google AI Studio** (https://aistudio.google.com) con tu cuenta de Google.
+2. **Get API key → Create API key**.
+3. Va en `.env` como `GEMINI_API_KEY`. El modelo se elige con `GEMINI_MODEL`.
+
+> El plan gratis tiene límites de peticiones por minuto y por día. Si se agotan, el bot avisa.
+
+### Paso 5 · Configurar Google Cloud para el Calendario (espacio 3)
+
+Esta es la parte más larga, porque el bot necesita **tu permiso** para tocar tu calendario.
+
+1. Entra a **Google Cloud Console** (https://console.cloud.google.com) y crea un **proyecto nuevo**.
+2. **APIs y servicios → Biblioteca** → busca **Google Calendar API** → **Habilitar**.
+3. Configura la **pantalla de consentimiento de OAuth** (en la consola nueva se llama
+   *Google Auth Platform*):
+   - Tipo de usuario: **Externo**.
+   - Nombre de la app y tu correo.
+   - En **Público / Usuarios de prueba**, agrega **tu propio correo de Gmail**.
+4. **Credenciales / Clientes → Crear cliente OAuth** → tipo **App de escritorio**.
+5. **Descarga el JSON**, renómbralo `credentials.json` y ponlo en la carpeta del proyecto.
+
+> ⚠️ Mientras la app esté en modo **"Prueba"**, Google vence el permiso (refresh token) a los
+> **7 días**: tendrás que borrar `token.json` y autorizar de nuevo. Ver `03_REVISAR_Y_MEJORAS.md`.
+
+### Paso 6 · Crear el archivo `.env`
+
+```env
+TELEGRAM_TOKEN=el_token_de_botfather
+ALLOWED_USER_ID=tu_id_numerico
+GEMINI_API_KEY=tu_clave_de_ai_studio
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+### Paso 7 · Primera autorización con Google
+
+```powershell
+python gcal.py
+```
+
+- Se abre el navegador → eliges tu cuenta → aceptas el permiso de Calendar
+  (aparece un aviso de "app no verificada": es normal porque la app es tuya; continúa).
+- Se crea `token.json` y el calendario **"Plan IA"**, con un evento de prueba mañana a las 9:00.
+
+### Paso 8 · Encender el bot
+
+```powershell
+Agente_Agenda\Scripts\activate
+python bot.py
+```
+
+Debe aparecer `Bot corriendo...`. El bot funciona **mientras esta ventana esté abierta y el PC encendido**.
+
+### Paso 9 · Proteger los secretos y versionar con Git
+
+```powershell
+git init
+# .gitignore ya excluye: .env, token.json, credentials.json, Agente_Agenda/, __pycache__/
+git add .
+git commit -m "feat: agente de agenda con Telegram, Gemini y Google Calendar"
+```
+
+Antes de cada commit revisa con `git status` que no aparezca ningún archivo secreto.
+
+---
+
+## 4. Cómo usarlo
+
+| Quieres… | Escríbele o dile por voz… |
+|----------|---------------------------|
+| Planear el día | "Organízame mañana: 2 horas de estudio, gimnasio y llamar a mi mamá" |
+| Agendar algo puntual | "El viernes a las 4 tengo cita médica, avísame 30 minutos antes" |
+| Ver tu agenda | "¿Qué tengo el jueves?" |
+| Mover un evento | "Pasa la reunión de mañana a las 5" |
+| Borrar un evento | "Cancela el gimnasio del sábado" |
+| Colores | "Ponle colores" (usa la guía de categorías del prompt) |
+| Empezar de cero | `/nuevo` (borra la memoria de la conversación) |
+
+**Reglas que sigue:** horario de 8:00 a 20:00, almuerzo de 12:30 a 13:30, nunca agenda sin tu "sí"
+y avisa si un evento es de tu calendario **Principal**.
+
+---
+
+## 5. Problemas comunes
+
+| Síntoma | Causa probable | Solución |
+|---------|----------------|----------|
+| El bot no responde nada | No está corriendo, o escribes desde otra cuenta | Revisa la ventana de `python bot.py` y `ALLOWED_USER_ID` |
+| "Se agotó la cuota…" | Límite gratis de Gemini | Espera o cambia `GEMINI_MODEL` |
+| "Gemini está saturado…" | Cualquier error de Gemini (no solo saturación) | Mira el `ERROR:` que imprime la consola |
+| Se queda pensando para siempre al usar el calendario | `token.json` vencido: intenta abrir el navegador | Detén el bot, borra `token.json`, ejecuta `python gcal.py` |
+| `invalid_grant` | Permiso de Google vencido o revocado | Igual que arriba |
+| No encuentra `credentials.json` | Iniciaste el bot desde otra carpeta | Ejecuta siempre desde `D:\Agentes\Agenda_Bot` |
+
+---
+
+## 6. Si se filtra una clave
+
+| Secreto | Cómo revocarlo |
+|---------|----------------|
+| `TELEGRAM_TOKEN` | @BotFather → `/revoke` |
+| `GEMINI_API_KEY` | AI Studio → eliminar la clave y crear otra |
+| `credentials.json` | Google Cloud → Credenciales → eliminar el cliente OAuth y crear otro |
+| `token.json` | https://myaccount.google.com/permissions → quitar el acceso a la app |
