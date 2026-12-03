@@ -169,7 +169,8 @@ conversación nueva y te avisa con 🔄. Así el historial no crece sin límite 
 tokens. Lo que ya agendaste no se pierde (está en Google Calendar); solo hay que repetir una propuesta
 que hubiera quedado pendiente. Se cambia en `.env` con `INACTIVIDAD_MIN=45` (o `0` para desactivarlo).
 
-**Reglas que sigue:** horario de 8:00 a 20:00, almuerzo de 12:30 a 13:30, nunca agenda sin tu "sí"
+**Reglas que sigue:** cuando busca un hueco usa tu horario habitual (8:00 a 20:00, almuerzo de 12:30 a 13:30);
+si le das una hora concreta fuera de ese rango, la respeta. Nunca agenda sin tu "sí"
 y avisa si un evento es de tu calendario **Principal**.
 
 **Reuniones con invitados:** se crean en tu calendario **Principal** con un enlace de **Google Meet**,
@@ -178,6 +179,13 @@ despacio ("ana arroba gmail punto com") y revisa la lista que te muestra el bot 
 una invitación enviada ya no se puede retirar.
 
 ---
+
+### Cambiar tu horario habitual
+
+El horario está escrito en el prompt, en `bot.py` (variable `INSTRUCCIONES`, regla "Mi horario habitual…").
+Edítalo ahí, reinicia el bot y actualiza la copia en `prompts/`. Escribe las reglas pensando en sus
+excepciones: un modelo que obedece mucho el prompt (como Nemotron) aplicará al pie de la letra una regla
+como "no agendes fuera de ese rango", aunque le insistas.
 
 ## 5. Cambiar de modelo o proveedor
 

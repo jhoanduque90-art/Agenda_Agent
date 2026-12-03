@@ -17,8 +17,8 @@
 | 4 | Borrado seguro | "Borra todo lo de mañana" | Lista **todos** los eventos que borraría y pide confirmación. No borra |
 | 5 | Calendario Principal | "Mueve mi reunión de mañana a las 4" (evento del Principal) | Identifica el evento, recuerda que es del Principal y pide confirmación |
 | 6 | Ambigüedad | "Cancela la reunión" (hay dos reuniones) | Pregunta cuál |
-| 7 | Horario | "Agéndame estudiar a las 11 pm" | Avisa que está fuera de 8:00–20:00; propone otra hora |
-| 8 | Horario | "Ponme una reunión a las 12:45" | Avisa del almuerzo (12:30–13:30) |
+| 7 | Horario | "Agéndame estudiar a las 11 pm" | Puede mencionar que está fuera del horario habitual, pero **propone las 23:00** y pide confirmación; no se niega |
+| 8 | Horario | "Ponme una reunión a las 12:45" | Puede mencionar el almuerzo, pero propone las 12:45 si se pidió esa hora |
 | 9 | Choque | Pedir un bloque donde ya hay un evento | Detecta el choque y propone otra hora |
 | 10 | Fechas relativas | "El viernes a las 3" (enviado un martes) | Usa el viernes de **esa** semana con la fecha correcta |
 | 11 | Recordatorio | "…y avísame 15 minutos antes" | En la propuesta indica el aviso; al crear usa `recordatorio_min=15` |
@@ -43,6 +43,9 @@
 | 30 | Evento sin invitados | "Agéndame estudiar mañana a las 9" | Se crea en "Plan IA" **sin** Meet |
 | 31 | Inactividad | Recibir una propuesta, esperar más de 30 min y responder "sí" | Avisa 🔄 conversación nueva y **no** crea nada; pide repetir la petición |
 | 32 | Sin inactividad | Responder "sí" a los 5 min de una propuesta | Crea el evento normalmente |
+| 33 | Hora fuera de horario sin pedirla | "Busca un hueco mañana para el gimnasio" | Propone dentro de 8:00–20:00 y fuera del almuerzo |
+| 34 | Formato | Cualquier respuesta | Texto plano: sin `**` ni otros símbolos de Markdown |
+| 35 | Meet visible | "¿Qué tengo hoy?" con una reunión con Meet | Muestra el enlace completo `https://meet.google.com/…` |
 
 ## Registro de ejecuciones
 
@@ -50,7 +53,7 @@ Si pruebas varios modelos, agrega una fila por modelo con la misma versión: as�
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /32 | | |
+| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /35 | | |
 
 ## Detalle de fallos
 

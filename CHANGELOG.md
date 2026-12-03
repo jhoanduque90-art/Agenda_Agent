@@ -10,6 +10,15 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 
 ## [Sin publicar]
 
+### Prompt
+- v4 ([prompts/agenda_v4.md](prompts/agenda_v4.md)):
+  - El horario 8:00–20:00 pasa a ser una preferencia para buscar huecos; si el usuario da una hora
+    concreta, se respeta. Antes Nemotron se negaba a agendar fuera de ese rango aunque se le insistiera.
+  - Respuestas en texto plano (Telegram mostraba los `**`).
+  - El enlace de Meet se escribe completo al consultar la agenda.
+
+## [0.7.0] - 2026-12-03
+
 ### Agregado
 - Conversación nueva automática tras **30 minutos sin mensajes** (`INACTIVIDAD_MIN` en `.env`,
   `0` = desactivado). El bot avisa con 🔄. Reduce los tokens que se reenvían en cada mensaje.

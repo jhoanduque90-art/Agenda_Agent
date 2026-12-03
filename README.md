@@ -48,7 +48,7 @@ La configuración completa (Telegram, Gemini y Google Cloud) está en el
 | [Riesgos y permisos](docs/05_RIESGOS_Y_PERMISOS.md) | Qué puede tocar el agente y cómo se controla |
 | [Decisiones (ADR)](docs/decisiones/) | Por qué se eligió cada tecnología o diseño |
 | [Casos de prueba](docs/evals/casos_de_prueba.md) | Cómo debe comportarse el agente ante cada situación |
-| [Prompt del agente](prompts/agenda_v3.md) | Instrucciones del sistema, versionadas |
+| [Prompt del agente](prompts/agenda_v4.md) | Instrucciones del sistema, versionadas |
 | [CHANGELOG](CHANGELOG.md) | Historial de cambios |
 
 ## Tecnologías
