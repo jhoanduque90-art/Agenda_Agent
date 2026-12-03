@@ -1,7 +1,7 @@
 # ADR-001 · Gemini como LLM y para transcribir la voz
 
 - **Fecha:** 2026-12-01
-- **Estado:** Aceptada
+- **Estado:** Aceptada · Complementada por [ADR-006](ADR-006-capa-llm-multiproveedor.md): Gemini es el proveedor por defecto, pero se puede cambiar
 
 ## Contexto
 El agente necesita un LLM que entienda español, use herramientas (*function calling*) y procese

@@ -10,7 +10,7 @@
 | **Objetivo** | Organizar la agenda personal desde Telegram: proponer planes sin choques de horario y registrarlos en Google Calendar |
 | **Usuario** | Una sola persona (definida por `ALLOWED_USER_ID`); los demás mensajes se ignoran |
 | **Interfaz** | Telegram: texto y notas de voz |
-| **Modelo (LLM)** | Gemini, configurable con `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`) |
+| **Modelo (LLM)** | Intercambiable con `LLM_PROVEEDOR` / `LLM_MODELO` ([ADR-006](decisiones/ADR-006-capa-llm-multiproveedor.md)). Por defecto Gemini `gemini-3.5-flash-lite` |
 | **Otros modelos** | Ninguno aparte: el mismo Gemini transcribe las notas de voz |
 | **Herramientas** | `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` → [contratos](04_HERRAMIENTAS.md) |
 | **Datos que lee** | Eventos de los calendarios "Principal" y "Plan IA" |

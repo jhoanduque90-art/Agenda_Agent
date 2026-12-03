@@ -79,13 +79,24 @@ flowchart TD
 | 4 | Añadir fecha y hora actual al mensaje | ⚙️ Código | `bot.py` → `atender()` |
 | 5 | Entender la intención y decidir qué hacer | 🧠 Gemini | `INSTRUCCIONES` en `bot.py` |
 | 6 | Consultar / crear / editar / eliminar eventos | 🔧 Herramientas → Google Calendar | `herramientas.py`, `gcal.py` |
-| 7 | Leer el resultado de la herramienta y seguir razonando | 🧠 Gemini (ciclo automático de la librería) | `google-genai` (AFC) |
+| 7 | Leer el resultado de la herramienta y seguir razonando | 🧠 LLM (ciclo de herramientas) | `llm.py` |
 | 8 | Responder: plan, pregunta o confirmación de lo hecho | 🧠 Gemini → 🔧 Telegram | `bot.py` |
 | 9 | Esperar tu "sí" antes de cambiar el calendario | 👤 Tú | Regla en `INSTRUCCIONES` |
 
-> **AFC (Automatic Function Calling):** la librería `google-genai` ejecuta sola el ciclo
-> "el LLM pide una herramienta → Python la ejecuta → el resultado vuelve al LLM". Por eso en
-> `bot.py` solo se ve un `chat.send_message(...)`: el ciclo del paso 5 al 7 ocurre por dentro.
+> **El ciclo de herramientas (pasos 5 a 7)** vive en `llm.py` y depende del proveedor (`LLM_PROVEEDOR`):
+> - **`gemini`** (por defecto): la librería `google-genai` lo ejecuta sola (*Automatic Function Calling*).
+> - **Formato OpenAI** (`openai`, `ollama`, `openrouter`…): está escrito a mano en
+>   `_ConversacionOpenAI.enviar()`. Es la forma más clara de ver cómo funciona un agente por dentro:
+>
+> ```python
+> for _ in range(10):
+>     respuesta = modelo(historial, herramientas)       # 1. el LLM razona
+>     if not respuesta.pide_herramientas:
+>         return respuesta.texto                         # 2. respuesta final
+>     historial += respuesta.pedidos                     # 3. guarda qué pidió
+>     for pedido in respuesta.pedidos:
+>         historial += ejecutar(pedido)                  #    ejecuta y devuelve el resultado
+> ```                                                    # 4. y vuelve a empezar
 
 ---
 
@@ -129,7 +140,7 @@ Basado en la tabla *"What building blocks do you have?"*:
 
 | Bloque | Tipo | ¿Se usa? | Dónde en Agenda Bot |
 |--------|------|----------|---------------------|
-| **Modelos** | LLM | ✅ | Gemini (`GEMINI_MODEL` en `.env`): entiende, decide, planifica y redacta |
+| **Modelos** | LLM | ✅ | Gemini por defecto, intercambiable en `.env` (`LLM_PROVEEDOR`, `LLM_MODELO`): entiende, decide, planifica y redacta |
 | | Otros modelos de IA | ✅ (con el mismo LLM) | Voz → texto: Gemini es multimodal y transcribe el audio. No hay un modelo de voz aparte (como Whisper) |
 | **Herramientas** | API | ✅ | Google Calendar API (consultar/crear/editar/borrar) y Telegram Bot API (recibir/enviar mensajes) |
 | | Recuperación de información | 🟡 parcial | `ver_eventos` recupera datos en vivo del calendario. **No** hay base de datos ni RAG |

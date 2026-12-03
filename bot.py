@@ -4,23 +4,19 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters,
 )
 
 import herramientas
+import llm
 
 load_dotenv()
 TOKEN = os.getenv("TELEGRAM_TOKEN")
 MI_ID = int(os.getenv("ALLOWED_USER_ID"))
-MODELO = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 ZONA = ZoneInfo("America/Bogota")
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-
-cliente = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 INSTRUCCIONES = """Eres mi asistente personal de agenda. Responde en español, breve y claro.
 Zona horaria: America/Bogota.
@@ -74,23 +70,20 @@ class CuotaAgotada(Exception):
     pass
 
 
+HERRAMIENTAS = [
+    herramientas.ver_eventos,
+    herramientas.crear_evento_plan,
+    herramientas.editar_evento,
+    herramientas.eliminar_evento,
+]
+
+
 def nueva_conversacion():
-    return cliente.chats.create(
-        model=MODELO,
-        config=types.GenerateContentConfig(
-            system_instruction=INSTRUCCIONES,
-            tools=[
-                herramientas.ver_eventos,
-                herramientas.crear_evento_plan,
-                herramientas.editar_evento,
-                herramientas.eliminar_evento,
-            ],
-        ),
-    )
+    return llm.nueva_conversacion(INSTRUCCIONES, HERRAMIENTAS)
 
 
 async def con_reintentos(funcion, *args):
-    """Reintenta solo si Gemini está saturado. Si es cuota agotada, avisa y no insiste."""
+    """Reintenta una vez si el modelo falla. Si es cuota agotada (429), avisa y no insiste."""
     for espera in (0, 4):
         if espera:
             await asyncio.sleep(espera)
@@ -103,37 +96,26 @@ async def con_reintentos(funcion, *args):
     return None
 
 
-def transcribir(audio: bytes, mime: str) -> str:
-    r = cliente.models.generate_content(
-        model=MODELO,
-        contents=[
-            types.Part.from_bytes(data=audio, mime_type=mime),
-            "Transcribe este audio en español. Devuelve solo la transcripción, sin comentarios.",
-        ],
-    )
-    return (r.text or "").strip()
-
-
 async def atender(update: Update, context: ContextTypes.DEFAULT_TYPE, texto: str):
     chat = context.application.bot_data.setdefault("chat", nueva_conversacion())
     ahora = datetime.now(ZONA)
     marca = f"[Ahora: {DIAS[ahora.weekday()]} {ahora:%Y-%m-%d %H:%M}]"
 
     try:
-        respuesta = await con_reintentos(chat.send_message, f"{marca}\n{texto}")
+        respuesta = await con_reintentos(chat.enviar, f"{marca}\n{texto}")
     except CuotaAgotada:
         await update.message.reply_text(
-            "Se agotó la cuota diaria gratuita de Gemini. Intenta más tarde o cambia de modelo."
+            "Se agotó la cuota del modelo de IA. Intenta más tarde o cambia de modelo."
         )
         return
 
     if respuesta is None:
         await update.message.reply_text(
-            "Gemini está saturado en este momento. Intenta de nuevo en un minuto."
+            "El modelo de IA no respondió (saturado o con error). Intenta de nuevo en un minuto."
         )
         return
 
-    await update.message.reply_text(respuesta.text or "(sin respuesta)")
+    await update.message.reply_text(respuesta or "(sin respuesta)")
 
 
 async def texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -145,13 +127,16 @@ async def texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def voz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id != MI_ID:
         return
+    if not llm.puede_transcribir():
+        await update.message.reply_text("Las notas de voz necesitan GEMINI_API_KEY en el .env.")
+        return
     archivo = await update.message.voice.get_file()
     audio = bytes(await archivo.download_as_bytearray())
 
     try:
-        transcripcion = await con_reintentos(transcribir, audio, "audio/ogg")
+        transcripcion = await con_reintentos(llm.transcribir_audio, audio, "audio/ogg")
     except CuotaAgotada:
-        await update.message.reply_text("Se agotó la cuota diaria de Gemini. Intenta más tarde.")
+        await update.message.reply_text("Se agotó la cuota de Gemini para transcribir. Intenta más tarde.")
         return
 
     if not transcripcion:
@@ -173,5 +158,5 @@ app = ApplicationBuilder().token(TOKEN).build()
 app.add_handler(CommandHandler("nuevo", nuevo))
 app.add_handler(MessageHandler(filters.VOICE, voz))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, texto))
-print("Bot corriendo...")
+print(f"Bot corriendo... (proveedor: {llm.proveedor()}, modelo: {llm.modelo()})")
 app.run_polling()

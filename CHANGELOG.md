@@ -11,6 +11,19 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 ## [Sin publicar]
 
 ### Agregado
+- `llm.py`: capa para cambiar de proveedor de LLM desde `.env` (`LLM_PROVEEDOR`, `LLM_MODELO`,
+  `LLM_API_KEY`, `LLM_BASE_URL`). Soporta Gemini nativo y cualquier servicio con formato OpenAI
+  (OpenAI, Ollama, OpenRouter, Gemini). Ver [ADR-006](docs/decisiones/ADR-006-capa-llm-multiproveedor.md).
+- Ciclo de herramientas propio y generación automática de esquemas JSON desde los docstrings.
+- Dependencia opcional `openai`.
+
+### Cambiado
+- `bot.py` ya no usa `google-genai` directamente; los mensajes de error hablan del "modelo de IA".
+- La transcripción de voz se movió a `llm.py` (sigue usando Gemini; opcional `TRANSCRIPCION_MODELO`).
+
+## [0.5.0] - 2026-12-03
+
+### Agregado
 - Enlace de **Google Meet** automático en las reuniones con invitados (llega en la invitación).
 - `agregar_meet` en `editar_evento` para añadir Meet a un evento existente; al agregar invitados
   a un evento sin Meet, se añade solo.

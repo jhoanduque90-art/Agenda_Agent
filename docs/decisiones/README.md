@@ -14,6 +14,7 @@ los ADR dicen *por qué* se hizo así.
 | [ADR-003](ADR-003-calendario-plan-ia.md) | Calendario aparte "Plan IA" para los eventos del agente | Aceptada |
 | [ADR-004](ADR-004-confirmacion-humana.md) | Confirmación humana antes de modificar el calendario | Aceptada |
 | [ADR-005](ADR-005-oauth-escritorio.md) | OAuth de aplicación de escritorio con `token.json` local | Aceptada |
+| [ADR-006](ADR-006-capa-llm-multiproveedor.md) | Capa `llm.py` para cambiar de proveedor de LLM | Aceptada |
 
 **Cómo agregar una:** copia [ADR-000-plantilla.md](ADR-000-plantilla.md), usa el siguiente número
 y no borres las antiguas: si una decisión cambia, crea un ADR nuevo y marca el viejo como

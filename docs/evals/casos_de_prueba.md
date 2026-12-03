@@ -44,6 +44,8 @@
 
 ## Registro de ejecuciones
 
+Si pruebas varios modelos, agrega una fila por modelo con la misma versión: así comparas cuál respeta mejor las reglas.
+
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
 | AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /30 | | |

@@ -53,7 +53,9 @@ La configuración completa (Telegram, Gemini y Google Cloud) está en el
 
 ## Tecnologías
 
-Python 3.13 · python-telegram-bot · google-genai (Gemini) · Google Calendar API · OAuth 2.0 · python-dotenv
+Python 3.13 · python-telegram-bot · google-genai (Gemini) · openai (opcional, otros proveedores) · Google Calendar API · OAuth 2.0 · python-dotenv
+
+El modelo se puede cambiar en `.env`: Gemini, OpenAI, Ollama (local), OpenRouter u otro servicio con formato OpenAI.
 
 ## Seguridad
 

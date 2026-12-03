@@ -124,6 +124,7 @@ parámetro Google ignora la solicitud en silencio. El permiso `auth/calendar` qu
 
 1. Escribe la función en `herramientas.py` con **type hints** y un docstring claro (qué hace, cuándo usarla, cada parámetro).
 2. Atrapa los errores y devuelve un texto entendible para el LLM.
-3. Regístrala en la lista `tools=[...]` de `nueva_conversacion()` en `bot.py`.
+3. Regístrala en la lista `HERRAMIENTAS` de `bot.py`. Usa solo tipos simples (`str`, `int`, `float`, `bool`) y una sección `Args:`
+   en el docstring: `llm.py` los convierte al esquema JSON que leen los proveedores con formato OpenAI.
 4. Si modifica datos, agrega la regla de confirmación al prompt.
 5. Documéntala aquí, agrega casos a [evals](evals/casos_de_prueba.md) y anótala en el [CHANGELOG](../CHANGELOG.md).

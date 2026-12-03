@@ -22,6 +22,7 @@
 | **venv** (`Agente_Agenda/`) | — | Entorno virtual: aísla las librerías del proyecto |
 | **python-telegram-bot** | 22.8 | Recibir y enviar mensajes de Telegram (modo *polling*) |
 | **google-genai** | 3.6.1 | SDK oficial de Gemini: chat, herramientas (function calling) y audio |
+| **openai** | ≥ 1.40 | Solo si usas otro proveedor con formato OpenAI (OpenAI, Ollama, OpenRouter…) |
 | **Gemini** (`GEMINI_MODEL`) | `gemini-3.5-flash-lite` | El LLM: entiende, decide, planifica y transcribe |
 | **google-api-python-client** | 2.202.0 | Cliente de la API de Google Calendar v3 |
 | **google-auth / google-auth-oauthlib** | 2.63 / 1.5 | Inicio de sesión OAuth con tu cuenta de Google |
@@ -34,7 +35,7 @@
 ```mermaid
 flowchart LR
     TG["📱 Telegram<br/>(tu celular)"] <-->|"Bot API<br/>polling"| BOT["🐍 bot.py<br/>(tu PC)"]
-    BOT <-->|"API key"| GEM["🧠 Gemini API"]
+    BOT --> LLM["llm.py"] <-->|"API key"| GEM["🧠 Gemini u otro LLM"]
     BOT --> HER["herramientas.py"] --> GCAL["gcal.py"]
     GCAL <-->|"OAuth 2.0"| CAL["📅 Google Calendar API"]
 ```
@@ -43,7 +44,8 @@ flowchart LR
 
 | Archivo | Qué contiene | ¿Va a git? |
 |---------|--------------|------------|
-| `bot.py` | Bot de Telegram, instrucciones del agente, conexión con Gemini, transcripción de voz | ✅ |
+| `bot.py` | Bot de Telegram e instrucciones del agente | ✅ |
+| `llm.py` | Conexión con el modelo (Gemini u otro proveedor), ciclo de herramientas y transcripción de voz | ✅ |
 | `herramientas.py` | Las 4 herramientas que el LLM puede usar (ver, crear, editar, eliminar) | ✅ |
 | `gcal.py` | Conexión y autenticación con Google Calendar; se puede ejecutar solo para probar | ✅ |
 | `requirements.txt` | Lista de librerías con su versión | ✅ |
@@ -118,6 +120,8 @@ GEMINI_API_KEY=tu_clave_de_ai_studio
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
+> Para usar otro modelo, ver la sección **"Cambiar de modelo o proveedor"** más abajo.
+
 ### Paso 7 · Primera autorización con Google
 
 ```powershell
@@ -170,24 +174,48 @@ una invitación enviada ya no se puede retirar.
 
 ---
 
-## 5. Problemas comunes
+## 5. Cambiar de modelo o proveedor
+
+Todo se hace en `.env`; después reinicia el bot. Al arrancar muestra
+`Bot corriendo... (proveedor: …, modelo: …)` para que confirmes cuál está usando.
+
+| Quieres usar… | Agrega al `.env` |
+|---------------|------------------|
+| Otro modelo de Gemini | `GEMINI_MODEL=nombre-del-modelo` |
+| OpenAI | `LLM_PROVEEDOR=openai` · `LLM_MODELO=<modelo>` · `LLM_API_KEY=<clave de OpenAI>` |
+| Un modelo local con Ollama | `LLM_PROVEEDOR=ollama` · `LLM_MODELO=<modelo descargado, p. ej. qwen3>` (sin clave) |
+| Muchos modelos con una clave | `LLM_PROVEEDOR=openrouter` · `LLM_MODELO=<proveedor/modelo>` · `LLM_API_KEY=<clave de OpenRouter>` |
+| Otro servicio con formato OpenAI | `LLM_PROVEEDOR=otro` · `LLM_BASE_URL=<dirección>` · `LLM_MODELO=…` · `LLM_API_KEY=…` |
+
+- Para cualquier proveedor que no sea `gemini` instala la librería: `pip install openai`.
+- Con **Ollama**, instálalo desde https://ollama.com, descarga un modelo (`ollama pull <modelo>`) y
+  déjalo abierto. Elige un modelo que soporte herramientas (*tools*).
+- Las **notas de voz** se siguen transcribiendo con Gemini: conserva `GEMINI_API_KEY`.
+- Cada vez que cambies de modelo, corre los [casos de prueba](evals/casos_de_prueba.md): no todos
+  los modelos respetan igual la regla de pedir confirmación.
+- Los nombres de los modelos cambian seguido: consulta la página de cada proveedor.
+
+## 6. Problemas comunes
 
 | Síntoma | Causa probable | Solución |
 |---------|----------------|----------|
 | El bot no responde nada | No está corriendo, o escribes desde otra cuenta | Revisa la ventana de `python bot.py` y `ALLOWED_USER_ID` |
 | "Se agotó la cuota…" | Límite gratis de Gemini | Espera o cambia `GEMINI_MODEL` |
-| "Gemini está saturado…" | Cualquier error de Gemini (no solo saturación) | Mira el `ERROR:` que imprime la consola |
+| "El modelo de IA no respondió…" | Cualquier error del modelo (red, clave, nombre del modelo, saturación) | Mira el `ERROR:` que imprime la consola |
+| `No module named 'openai'` | Usas otro proveedor sin la librería | `pip install openai` |
+| `Connection refused` con Ollama | Ollama no está abierto | Abre Ollama y revisa `ollama list` |
 | Se queda pensando para siempre al usar el calendario | `token.json` vencido: intenta abrir el navegador | Detén el bot, borra `token.json`, ejecuta `python gcal.py` |
 | `invalid_grant` | Permiso de Google vencido o revocado | Igual que arriba |
 | No encuentra `credentials.json` | Iniciaste el bot desde otra carpeta | Ejecuta siempre desde la carpeta del proyecto |
 
 ---
 
-## 6. Si se filtra una clave
+## 7. Si se filtra una clave
 
 | Secreto | Cómo revocarlo |
 |---------|----------------|
 | `TELEGRAM_TOKEN` | @BotFather → `/revoke` |
 | `GEMINI_API_KEY` | AI Studio → eliminar la clave y crear otra |
+| `LLM_API_KEY` | Panel del proveedor (OpenAI, OpenRouter…) → revocar y crear otra |
 | `credentials.json` | Google Cloud → Credenciales → eliminar el cliente OAuth y crear otro |
 | `token.json` | https://myaccount.google.com/permissions → quitar el acceso a la app |
