@@ -4,7 +4,8 @@ import unicodedata
 from datetime import datetime
 
 from gcal import (
-    NOMBRE_ZONA, ZONA, calendario_plan, crear_evento, listar_eventos, obtener_servicio,
+    NOMBRE_ZONA, ZONA, calendario_plan, crear_evento, enlace_meet, listar_eventos,
+    obtener_servicio, solicitud_meet,
 )
 
 # Colores de Google Calendar (nombre -> colorId)
@@ -74,6 +75,7 @@ def ver_eventos(fecha_inicio: str, fecha_fin: str) -> str:
                 "fin": e["end"].get("dateTime", e["end"].get("date")),
                 **({"invitados": [a["email"] for a in e["attendees"] if "email" in a]}
                    if e.get("attendees") else {}),
+                **({"meet": enlace_meet(e)} if enlace_meet(e) else {}),
             })
     resultado.sort(key=lambda x: x["inicio"])
     return json.dumps(resultado, ensure_ascii=False)
@@ -89,7 +91,8 @@ def crear_evento_plan(
     invitados: str = "",
 ) -> str:
     """Crea un evento en el calendario 'Plan IA' del usuario. Si lleva invitados, es una reunión:
-    se crea en el calendario 'Principal' y Google envía la invitación por correo a cada invitado.
+    se crea en el calendario 'Principal' con un enlace de Google Meet, y Google envía la invitación
+    por correo a cada invitado.
     SOLO usar después de que el usuario haya confirmado explícitamente el plan y, si hay
     invitados, los correos exactos.
 
@@ -120,6 +123,7 @@ def crear_evento_plan(
             color_id=color_id,
             recordatorio_min=recordatorio_min if recordatorio_min >= 0 else None,
             asistentes=correos,
+            con_meet=bool(correos),
         )
         extra = ""
         if color_id:
@@ -128,6 +132,8 @@ def crear_evento_plan(
             extra += f", aviso {recordatorio_min} min antes"
         if correos:
             extra += f", calendario Principal, invitación enviada a: {', '.join(correos)}"
+            meet = enlace_meet(evento)
+            extra += f", Meet: {meet}" if meet else ", Meet: se está generando (aparecerá en el evento)"
         return f"Evento creado: {evento['summary']} ({evento['start']['dateTime']}{extra})"
     except Exception as e:
         return f"Error al crear el evento: {e}"
@@ -143,6 +149,7 @@ def editar_evento(
     nuevo_color: str = "",
     nuevo_recordatorio_min: int = -1,
     agregar_invitados: str = "",
+    agregar_meet: bool = False,
 ) -> str:
     """Modifica un evento existente (título, horario, descripción, color o recordatorio).
     SOLO usar después de que el usuario haya confirmado explícitamente el cambio exacto.
@@ -163,6 +170,8 @@ def editar_evento(
         agregar_invitados: correos a invitar, separados por comas (opcional). Se suman a los
             invitados actuales y Google les envía la invitación. Si el evento ya tiene
             invitados, ellos reciben el aviso de cualquier cambio.
+        agregar_meet: True para añadir un enlace de Google Meet a un evento que no lo tiene.
+            Al agregar invitados a un evento sin Meet, se añade automáticamente.
     """
     try:
         servicio = obtener_servicio()
@@ -197,6 +206,10 @@ def editar_evento(
             if nuevos:
                 cambios["attendees"] = actuales + nuevos
 
+        nuevo_meet = (agregar_meet or "attendees" in cambios) and not enlace_meet(evento)
+        if nuevo_meet:
+            cambios["conferenceData"] = solicitud_meet()
+
         if nuevo_inicio:
             ini = _parsear(nuevo_inicio)
             if nuevo_fin:
@@ -219,8 +232,11 @@ def editar_evento(
         nuevo = servicio.events().patch(
             calendarId=cal, eventId=evento_id, body=cambios,
             sendUpdates="all" if con_invitados else "none",
+            conferenceDataVersion=1 if nuevo_meet else 0,
         ).execute()
-        return f"Evento actualizado: {nuevo.get('summary', '(sin título)')} ({nuevo['start'].get('dateTime', nuevo['start'].get('date'))})"
+        meet = enlace_meet(nuevo)
+        extra = f", Meet: {meet}" if meet else ""
+        return f"Evento actualizado: {nuevo.get('summary', '(sin título)')} ({nuevo['start'].get('dateTime', nuevo['start'].get('date'))}{extra})"
     except Exception as e:
         return f"Error al editar el evento: {e}"
 

@@ -17,7 +17,7 @@
 | **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (reuniones con invitados; editar/borrar, con confirmación) |
 | **Envía correos** | Sí, a través de Google Calendar: invitaciones, cambios y cancelaciones de reuniones con invitados |
 | **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo` o al reiniciar el bot |
-| **Prompt** | [prompts/agenda_v2.md](../prompts/agenda_v2.md) |
+| **Prompt** | [prompts/agenda_v3.md](../prompts/agenda_v3.md) |
 
 ## Patrones agénticos
 
@@ -37,7 +37,7 @@
 | Consultar eventos en cualquier rango de fechas | Crear, editar o borrar sin confirmación explícita |
 | Proponer planes dentro de 8:00–20:00 (fuera del almuerzo 12:30–13:30) | Agendar fuera de ese horario |
 | Crear eventos en "Plan IA" con color y recordatorio | Borrar varios eventos sin listarlos antes |
-| Agendar reuniones e invitar personas por correo | Inventar o completar un correo que no se le dio |
+| Agendar reuniones virtuales con Google Meet e invitar personas por correo | Inventar o completar un correo que no se le dio |
 | Editar o eliminar eventos tras confirmación | Responder a otros usuarios de Telegram |
 
 ## Limitaciones conocidas

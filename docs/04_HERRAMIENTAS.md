@@ -24,8 +24,8 @@ Consulta los eventos de los calendarios **Principal** y **Plan IA** en un rango 
 | `fecha_inicio` | str ISO 8601 | Sí | Ej. `2026-12-01T00:00:00` |
 | `fecha_fin` | str ISO 8601 | Sí | Ej. `2026-12-01T23:59:59` |
 
-**Devuelve:** JSON ordenado por inicio: `[{id, calendario, titulo, inicio, fin, invitados?}]`.
-`invitados` solo aparece si el evento tiene asistentes.
+**Devuelve:** JSON ordenado por inicio: `[{id, calendario, titulo, inicio, fin, invitados?, meet?}]`.
+`invitados` y `meet` solo aparecen si el evento tiene asistentes o enlace de Google Meet.
 Los eventos de todo el día traen solo la fecha (`2026-12-01`).
 
 **Errores:** fecha con formato inválido o fallo de autenticación con Google
@@ -37,8 +37,8 @@ Los eventos de todo el día traen solo la fecha (`2026-12-01`).
 
 ## `crear_evento_plan`
 
-Crea un evento en el calendario **Plan IA**. Si lleva `invitados`, es una **reunión**: se crea en el
-calendario **Principal** y Google envía la invitación por correo a cada invitado.
+Crea un evento en el calendario **Plan IA**. Si lleva `invitados`, es una **reunión virtual**: se crea en el
+calendario **Principal** con un enlace de **Google Meet**, y Google envía la invitación (con el enlace) a cada invitado.
 Solo después de que el usuario confirme el plan y los correos exactos.
 
 | Parámetro | Tipo | Obligatorio | Descripción |
@@ -51,7 +51,8 @@ Solo después de que el usuario confirme el plan y los correos exactos.
 | `recordatorio_min` | int | No | Minutos antes para la notificación. `-1` = recordatorio predeterminado |
 | `invitados` | str | No | Correos separados por comas, `;` o espacios. Se quitan repetidos y se pasan a minúsculas |
 
-**Devuelve:** `"Evento creado: <título> (<inicio>, color …, aviso … min antes, calendario Principal, invitación enviada a: …)"`.
+**Devuelve:** `"Evento creado: <título> (<inicio>, color …, aviso … min antes, calendario Principal, invitación enviada a: …, Meet: https://meet.google.com/…)"`.
+Si Google aún no terminó de crear el enlace, dice "Meet: se está generando".
 
 **Errores:** `"Color desconocido: …"`, `"Correos inválidos: …"` (no crea nada) o `"Error al crear el evento: …"` (no lanza excepciones).
 
@@ -74,7 +75,8 @@ Modifica un evento existente. Lo que se deja vacío no cambia.
 | `nueva_descripcion` | str | No | |
 | `nuevo_color` | str | No | Mismos colores que al crear |
 | `nuevo_recordatorio_min` | int | No | `-1` = no cambiar |
-| `agregar_invitados` | str | No | Correos que se suman a los invitados actuales; reciben la invitación |
+| `agregar_invitados` | str | No | Correos que se suman a los invitados actuales; reciben la invitación. Si el evento no tiene Meet, se le agrega |
+| `agregar_meet` | bool | No | `True` = añadir enlace de Google Meet a un evento que no lo tiene |
 
 **Devuelve:** `"Evento actualizado: <título> (<inicio>)"`.
 
@@ -109,6 +111,14 @@ Si el evento tenía invitados, Google les envía la **cancelación por correo**.
 | `transcribir(audio, mime)` | `bot.py` | Envía la nota de voz a Gemini y devuelve el texto |
 | `obtener_servicio()` | `gcal.py` | Autenticación OAuth con Google Calendar (`token.json`) |
 | `calendario_plan()` | `gcal.py` | Busca o crea el calendario "Plan IA" |
+| `solicitud_meet()` | `gcal.py` | Arma la petición para que Google cree el enlace de Meet (`requestId` único) |
+| `enlace_meet(evento)` | `gcal.py` | Extrae el enlace de Meet de un evento |
+
+### Cómo se crea el enlace de Meet
+
+La API de Calendar no recibe un enlace: recibe una **solicitud** (`conferenceData.createRequest`)
+y Google genera la sala. Para que la tenga en cuenta hay que enviar `conferenceDataVersion=1`; sin ese
+parámetro Google ignora la solicitud en silencio. El permiso `auth/calendar` que ya usa el bot es suficiente.
 
 ## Cómo agregar una herramienta nueva
 

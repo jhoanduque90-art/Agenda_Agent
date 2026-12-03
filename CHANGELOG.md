@@ -11,6 +11,18 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 ## [Sin publicar]
 
 ### Agregado
+- Enlace de **Google Meet** automático en las reuniones con invitados (llega en la invitación).
+- `agregar_meet` en `editar_evento` para añadir Meet a un evento existente; al agregar invitados
+  a un evento sin Meet, se añade solo.
+- `ver_eventos` muestra el enlace de Meet de cada evento.
+
+### Prompt
+- v3: las reuniones son virtuales con Meet y el bot comparte el enlace tras crearlas
+  ([prompts/agenda_v3.md](prompts/agenda_v3.md)).
+
+## [0.4.0] - 2026-12-02
+
+### Agregado
 - Reuniones con invitados por correo: parámetro `invitados` en `crear_evento_plan` y
   `agregar_invitados` en `editar_evento`. Google envía la invitación a cada correo.
 - Validación de correos en código: si alguno es inválido no se crea ni se modifica nada.

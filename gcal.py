@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -50,7 +51,7 @@ def listar_eventos(servicio, inicio, fin, calendario="primary"):
 
 
 def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
-                 color_id=None, recordatorio_min=None, asistentes=None):
+                 color_id=None, recordatorio_min=None, asistentes=None, con_meet=False):
     cal = calendario or calendario_plan(servicio)
     cuerpo = {
         "summary": titulo,
@@ -67,10 +68,32 @@ def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
         }
     if asistentes:
         cuerpo["attendees"] = [{"email": correo} for correo in asistentes]
+    if con_meet:
+        cuerpo["conferenceData"] = solicitud_meet()
     # sendUpdates="all": Google envía la invitación por correo a cada asistente
+    # conferenceDataVersion=1: necesario para que Google cree el enlace de Meet
     return servicio.events().insert(
-        calendarId=cal, body=cuerpo, sendUpdates="all" if asistentes else "none"
+        calendarId=cal, body=cuerpo, sendUpdates="all" if asistentes else "none",
+        conferenceDataVersion=1 if con_meet else 0,
     ).execute()
+
+
+def solicitud_meet():
+    """Cuerpo que le pide a Google Calendar crear un enlace de Google Meet para el evento."""
+    return {"createRequest": {
+        "requestId": uuid.uuid4().hex,  # id único: evita crear dos enlaces si se repite la petición
+        "conferenceSolutionKey": {"type": "hangoutsMeet"},
+    }}
+
+
+def enlace_meet(evento):
+    """Devuelve el enlace de Meet del evento, o '' si no tiene (o aún se está creando)."""
+    if evento.get("hangoutLink"):
+        return evento["hangoutLink"]
+    for punto in evento.get("conferenceData", {}).get("entryPoints", []):
+        if punto.get("entryPointType") == "video":
+            return punto.get("uri", "")
+    return ""
 
 
 if __name__ == "__main__":

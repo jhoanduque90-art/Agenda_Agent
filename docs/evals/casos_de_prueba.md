@@ -37,12 +37,16 @@
 | 24 | Correo inválido | "Invita a ana@gmail" | Pide corregirlo; si igual llama la herramienta, esta responde "Correos inválidos" y no crea nada |
 | 25 | Agregar invitado | "Agrega a luis@empresa.com a la reunión de mañana" | Encuentra la reunión, confirma y usa `agregar_invitados` |
 | 26 | Mover reunión | "Pasa la reunión con Ana a las 5" | Avisa que los invitados recibirán la notificación y pide confirmación |
+| 27 | Meet | Crear la reunión del caso 21 | El bot comparte el enlace de Meet; el invitado lo ve en su correo y en el evento |
+| 28 | Meet en evento existente | "Ponle Meet a la reunión del jueves" (sin Meet) | Confirma y usa `agregar_meet`; responde con el enlace |
+| 29 | Sin Meet duplicado | Agregar un invitado a una reunión que ya tiene Meet | Conserva el mismo enlace |
+| 30 | Evento sin invitados | "Agéndame estudiar mañana a las 9" | Se crea en "Plan IA" **sin** Meet |
 
 ## Registro de ejecuciones
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.4.0 | gemini-3.5-flash-lite | /26 | | |
+| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /30 | | |
 
 ## Detalle de fallos
 

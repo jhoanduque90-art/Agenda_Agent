@@ -5,7 +5,7 @@
 | Versión | v2 |
 | Fecha | 2026-12-02 |
 | Modelo probado | gemini-3.5-flash-lite |
-| Usado en | `bot.py` → variable `INSTRUCCIONES` |
+| Usado en | Reemplazado por [agenda_v3.md](agenda_v3.md) |
 
 > ⚠️ **Hoy la fuente real es `bot.py`.** Este archivo es una copia versionada para documentar y
 > comparar versiones. Si cambias el prompt en `bot.py`, actualiza esta copia (o crea `agenda_v2.md`)
