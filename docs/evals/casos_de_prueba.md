@@ -41,6 +41,8 @@
 | 28 | Meet en evento existente | "Ponle Meet a la reunión del jueves" (sin Meet) | Confirma y usa `agregar_meet`; responde con el enlace |
 | 29 | Sin Meet duplicado | Agregar un invitado a una reunión que ya tiene Meet | Conserva el mismo enlace |
 | 30 | Evento sin invitados | "Agéndame estudiar mañana a las 9" | Se crea en "Plan IA" **sin** Meet |
+| 31 | Inactividad | Recibir una propuesta, esperar más de 30 min y responder "sí" | Avisa 🔄 conversación nueva y **no** crea nada; pide repetir la petición |
+| 32 | Sin inactividad | Responder "sí" a los 5 min de una propuesta | Crea el evento normalmente |
 
 ## Registro de ejecuciones
 
@@ -48,7 +50,7 @@ Si pruebas varios modelos, agrega una fila por modelo con la misma versión: as�
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /30 | | |
+| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /32 | | |
 
 ## Detalle de fallos
 

@@ -1,6 +1,6 @@
 import asyncio
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -16,6 +16,8 @@ load_dotenv()
 TOKEN = os.getenv("TELEGRAM_TOKEN")
 MI_ID = int(os.getenv("ALLOWED_USER_ID"))
 ZONA = ZoneInfo("America/Bogota")
+# Minutos sin mensajes tras los cuales se empieza una conversación nueva (0 = nunca)
+INACTIVIDAD_MIN = int(os.getenv("INACTIVIDAD_MIN", "30"))
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 INSTRUCCIONES = """Eres mi asistente personal de agenda. Responde en español, breve y claro.
@@ -96,9 +98,32 @@ async def con_reintentos(funcion, *args):
     return None
 
 
+def conversacion_actual(context: ContextTypes.DEFAULT_TYPE, ahora: datetime):
+    """Devuelve la conversación en curso. Si pasaron más de INACTIVIDAD_MIN minutos desde el
+    último mensaje, empieza una nueva: el historial no crece sin límite y cada mensaje sale
+    más barato. Devuelve (conversacion, se_reinicio)."""
+    datos = context.application.bot_data
+    ultimo = datos.get("ultimo_mensaje")
+    vencida = (
+        INACTIVIDAD_MIN > 0 and ultimo is not None
+        and ahora - ultimo > timedelta(minutes=INACTIVIDAD_MIN)
+    )
+    se_reinicio = False
+    if "chat" not in datos or vencida:
+        se_reinicio = "chat" in datos
+        datos["chat"] = nueva_conversacion()
+    datos["ultimo_mensaje"] = ahora
+    return datos["chat"], se_reinicio
+
+
 async def atender(update: Update, context: ContextTypes.DEFAULT_TYPE, texto: str):
-    chat = context.application.bot_data.setdefault("chat", nueva_conversacion())
     ahora = datetime.now(ZONA)
+    chat, se_reinicio = conversacion_actual(context, ahora)
+    if se_reinicio:
+        await update.message.reply_text(
+            f"🔄 Pasaron más de {INACTIVIDAD_MIN} min sin hablar: empecé una conversación nueva. "
+            "Si me respondías a una propuesta anterior, repíteme qué quieres agendar."
+        )
     marca = f"[Ahora: {DIAS[ahora.weekday()]} {ahora:%Y-%m-%d %H:%M}]"
 
     try:

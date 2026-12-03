@@ -16,7 +16,7 @@
 | **Datos que lee** | Eventos de los calendarios "Principal" y "Plan IA" |
 | **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (reuniones con invitados; editar/borrar, con confirmación) |
 | **Envía correos** | Sí, a través de Google Calendar: invitaciones, cambios y cancelaciones de reuniones con invitados |
-| **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo` o al reiniciar el bot |
+| **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo`, al reiniciar el bot o tras 30 min sin mensajes (`INACTIVIDAD_MIN`) |
 | **Prompt** | [prompts/agenda_v3.md](../prompts/agenda_v3.md) |
 
 ## Patrones agénticos
@@ -43,7 +43,7 @@
 ## Limitaciones conocidas
 
 - La confirmación antes de actuar está definida en el **prompt**; depende de que el modelo la respete.
-- La memoria se pierde al reiniciar el bot.
+- La memoria se pierde al reiniciar el bot o tras 30 minutos de inactividad (una propuesta pendiente hay que repetirla).
 - Solo entiende notas de voz de Telegram (no archivos de audio adjuntos ni imágenes).
 - Funciona mientras el computador donde corre esté encendido.
 - Zona horaria fija: `America/Bogota`.

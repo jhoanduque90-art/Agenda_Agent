@@ -164,6 +164,11 @@ Antes de cada commit revisa con `git status` que no aparezca ninguno.
 | Colores | "Ponle colores" (usa la guía de categorías del prompt) |
 | Empezar de cero | `/nuevo` (borra la memoria de la conversación) |
 
+**Conversación nueva automática:** si pasan más de **30 minutos** sin escribirle, el bot empieza una
+conversación nueva y te avisa con 🔄. Así el historial no crece sin límite y cada mensaje gasta menos
+tokens. Lo que ya agendaste no se pierde (está en Google Calendar); solo hay que repetir una propuesta
+que hubiera quedado pendiente. Se cambia en `.env` con `INACTIVIDAD_MIN=45` (o `0` para desactivarlo).
+
 **Reglas que sigue:** horario de 8:00 a 20:00, almuerzo de 12:30 a 13:30, nunca agenda sin tu "sí"
 y avisa si un evento es de tu calendario **Principal**.
 

@@ -11,6 +11,15 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 ## [Sin publicar]
 
 ### Agregado
+- Conversación nueva automática tras **30 minutos sin mensajes** (`INACTIVIDAD_MIN` en `.env`,
+  `0` = desactivado). El bot avisa con 🔄. Reduce los tokens que se reenvían en cada mensaje.
+
+### Corregido
+- Ya no se crea una conversación descartada en cada mensaje (`setdefault`).
+
+## [0.6.0] - 2026-12-03
+
+### Agregado
 - `llm.py`: capa para cambiar de proveedor de LLM desde `.env` (`LLM_PROVEEDOR`, `LLM_MODELO`,
   `LLM_API_KEY`, `LLM_BASE_URL`). Soporta Gemini nativo y cualquier servicio con formato OpenAI
   (OpenAI, Ollama, OpenRouter, Gemini). Ver [ADR-006](docs/decisiones/ADR-006-capa-llm-multiproveedor.md).

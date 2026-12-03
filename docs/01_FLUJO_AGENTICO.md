@@ -36,7 +36,10 @@ flowchart TD
     V3 --> P1
 
     P1["⚙️ Agrega la marca de tiempo<br/>[Ahora: martes 2026-12-01 22:44]"]
-    P1 --> L1
+    P1 --> I1{"⚙️ ¿Más de 30 min<br/>desde el último mensaje?"}
+    I1 -->|"sí"| I2["⚙️ Conversación nueva<br/>(historial vacío) y avisa 🔄"]
+    I1 -->|"no"| L1
+    I2 --> L1
 
     subgraph CICLO ["Ciclo de razonamiento + herramientas (máx. 10 llamadas por mensaje)"]
         L1["🧠 Gemini razona con:<br/>instrucciones del sistema +<br/>historial + tu mensaje"]
@@ -66,7 +69,7 @@ flowchart TD
     class V2,L1,D1,R1 llm
     class V1,T1,T2,T3,T4,G tool
     class U,X human
-    class A1,V3,P1,R2,T0 code
+    class A1,V3,P1,R2,T0,I1,I2 code
 ```
 
 ### Los pasos explicados
@@ -77,6 +80,7 @@ flowchart TD
 | 2 | Verificar que eres tú (`ALLOWED_USER_ID`) | ⚙️ Código | `bot.py` → `texto()`, `voz()` |
 | 3 | Si es voz: descargar y transcribir | 🔧 Telegram + 🧠 Gemini (multimodal) | `bot.py` → `transcribir()` |
 | 4 | Añadir fecha y hora actual al mensaje | ⚙️ Código | `bot.py` → `atender()` |
+| 4b | Si pasaron más de 30 min sin mensajes, empezar conversación nueva | ⚙️ Código | `bot.py` → `conversacion_actual()` |
 | 5 | Entender la intención y decidir qué hacer | 🧠 Gemini | `INSTRUCCIONES` en `bot.py` |
 | 6 | Consultar / crear / editar / eliminar eventos | 🔧 Herramientas → Google Calendar | `herramientas.py`, `gcal.py` |
 | 7 | Leer el resultado de la herramienta y seguir razonando | 🧠 LLM (ciclo de herramientas) | `llm.py` |
