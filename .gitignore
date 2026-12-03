@@ -5,3 +5,6 @@ Agente_Agenda/
 __pycache__/
 *.db
 objetivos.json
+# Documentos internos (no publicar)
+docs/03_REVISAR_Y_MEJORAS.md
+docs/BITACORA.md

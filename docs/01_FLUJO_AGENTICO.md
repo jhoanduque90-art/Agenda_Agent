@@ -150,7 +150,7 @@ Basado en la tabla *"What building blocks do you have?"*:
 
 **Semi-autónomo con humano en el ciclo.** El agente decide **qué** consultar sin preguntar, pero
 para **cambiar** el calendario necesita tu confirmación. Ojo: esa confirmación la exige el **prompt**,
-no el código (ver `03_REVISAR_Y_MEJORAS.md`).
+no el código.
 
 ```mermaid
 flowchart LR

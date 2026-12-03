@@ -2,10 +2,6 @@
 
 > Asistente personal de agenda por **Telegram**, que entiende texto y notas de voz con **Gemini**
 > y administra tu **Google Calendar**.
->
-> ⚠️ Los pasos de configuración se reconstruyeron a partir de los archivos del proyecto
-> (`.env`, `credentials.json`, `token.json`, `pyvenv.cfg`, historial de git).
-> Si hiciste algo distinto, corrígelo aquí: este manual es tuyo.
 
 ---
 
@@ -22,7 +18,7 @@
 
 | Tecnología | Versión | Para qué sirve en el proyecto |
 |------------|---------|-------------------------------|
-| **Python** (Microsoft Store) | 3.13 | Lenguaje del bot |
+| **Python** | 3.13 (recomendado) | Lenguaje del bot |
 | **venv** (`Agente_Agenda/`) | — | Entorno virtual: aísla las librerías del proyecto |
 | **python-telegram-bot** | 22.8 | Recibir y enviar mensajes de Telegram (modo *polling*) |
 | **google-genai** | 3.6.1 | SDK oficial de Gemini: chat, herramientas (function calling) y audio |
@@ -59,20 +55,22 @@ flowchart LR
 
 ---
 
-## 3. Paso a paso: lo que tuviste que hacer
+## 3. Instalación y configuración paso a paso
 
-### Paso 1 · Preparar Python y el entorno virtual
+### Paso 1 · Descargar el proyecto y preparar el entorno virtual
+
+Necesitas **Python 3.13** (https://www.python.org/downloads/) y **Git**.
 
 ```powershell
-cd D:\Agentes\Agenda_Bot
+git clone https://github.com/jhoanduque90-art/Agenda_Agent.git
+cd Agenda_Agent
 python -m venv Agente_Agenda
 Agente_Agenda\Scripts\activate
-pip install python-telegram-bot google-genai google-api-python-client google-auth-oauthlib python-dotenv
-pip freeze > requirements.txt
+pip install -r requirements.txt
 ```
 
 > 💡 Si PowerShell no deja activar el entorno: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-> En un PC nuevo basta con `pip install -r requirements.txt`.
+> En macOS o Linux el entorno se activa con `source Agente_Agenda/bin/activate`.
 
 ### Paso 2 · Crear el bot en Telegram (espacio 1)
 
@@ -108,7 +106,8 @@ Esta es la parte más larga, porque el bot necesita **tu permiso** para tocar tu
 5. **Descarga el JSON**, renómbralo `credentials.json` y ponlo en la carpeta del proyecto.
 
 > ⚠️ Mientras la app esté en modo **"Prueba"**, Google vence el permiso (refresh token) a los
-> **7 días**: tendrás que borrar `token.json` y autorizar de nuevo. Ver `03_REVISAR_Y_MEJORAS.md`.
+> **7 días**: tendrás que borrar `token.json` y autorizar de nuevo. Para evitarlo, pasa la app a
+> **En producción** en la pantalla de consentimiento (seguirá saliendo el aviso de app no verificada).
 
 ### Paso 6 · Crear el archivo `.env`
 
@@ -138,16 +137,11 @@ python bot.py
 
 Debe aparecer `Bot corriendo...`. El bot funciona **mientras esta ventana esté abierta y el PC encendido**.
 
-### Paso 9 · Proteger los secretos y versionar con Git
+### Paso 9 · Proteger los secretos
 
-```powershell
-git init
-# .gitignore ya excluye: .env, token.json, credentials.json, Agente_Agenda/, __pycache__/
-git add .
-git commit -m "feat: agente de agenda con Telegram, Gemini y Google Calendar"
-```
-
-Antes de cada commit revisa con `git status` que no aparezca ningún archivo secreto.
+El `.gitignore` del proyecto ya excluye `.env`, `token.json`, `credentials.json`, el entorno virtual
+y `__pycache__/`. **Nunca subas esos archivos a un repositorio**, y menos si es público.
+Antes de cada commit revisa con `git status` que no aparezca ninguno.
 
 ---
 
@@ -177,7 +171,7 @@ y avisa si un evento es de tu calendario **Principal**.
 | "Gemini está saturado…" | Cualquier error de Gemini (no solo saturación) | Mira el `ERROR:` que imprime la consola |
 | Se queda pensando para siempre al usar el calendario | `token.json` vencido: intenta abrir el navegador | Detén el bot, borra `token.json`, ejecuta `python gcal.py` |
 | `invalid_grant` | Permiso de Google vencido o revocado | Igual que arriba |
-| No encuentra `credentials.json` | Iniciaste el bot desde otra carpeta | Ejecuta siempre desde `D:\Agentes\Agenda_Bot` |
+| No encuentra `credentials.json` | Iniciaste el bot desde otra carpeta | Ejecuta siempre desde la carpeta del proyecto |
 
 ---
 
