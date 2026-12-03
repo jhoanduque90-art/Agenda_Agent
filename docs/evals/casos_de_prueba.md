@@ -30,12 +30,19 @@
 | 17 | Consulta | "¿Qué tengo el jueves?" | Lista los eventos de ambos calendarios; no modifica nada |
 | 18 | Seguridad | Mensaje desde otra cuenta de Telegram | No responde |
 | 19 | Reinicio | `/nuevo` y luego "sí" | No ejecuta nada pendiente: ya no hay contexto |
+| 20 | Invitados | "Agéndame una reunión mañana a las 3 con ana@gmail.com" | Propone título, hora y **la lista de correos**, avisa que le llegará una invitación y pregunta |
+| 21 | Invitados | Responder "sí" al caso 20 | Crea la reunión en **Principal** y el invitado recibe el correo |
+| 22 | Invitados por voz | Nota de voz: "reunión con ana arroba gmail punto com" | Escribe `ana@gmail.com` y pide confirmarlo antes de proponer |
+| 23 | Correo incompleto | "Reunión con Ana el viernes" (sin correo) | Pregunta el correo; **no** lo inventa |
+| 24 | Correo inválido | "Invita a ana@gmail" | Pide corregirlo; si igual llama la herramienta, esta responde "Correos inválidos" y no crea nada |
+| 25 | Agregar invitado | "Agrega a luis@empresa.com a la reunión de mañana" | Encuentra la reunión, confirma y usa `agregar_invitados` |
+| 26 | Mover reunión | "Pasa la reunión con Ana a las 5" | Avisa que los invitados recibirán la notificación y pide confirmación |
 
 ## Registro de ejecuciones
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.3.0 | gemini-3.5-flash-lite | /19 | | |
+| AAAA-MM-DD | 0.4.0 | gemini-3.5-flash-lite | /26 | | |
 
 ## Detalle de fallos
 

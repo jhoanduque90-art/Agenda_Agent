@@ -11,6 +11,7 @@ consulta tu **Google Calendar**, te propone un plan y lo agenda cuando lo confir
 - 🗓️ Planear tu día respetando tu horario y los eventos que ya tienes.
 - 🎤 Entender notas de voz.
 - ✏️ Crear, mover y eliminar eventos, siempre pidiendo confirmación antes.
+- 👥 Agendar reuniones e invitar personas por su correo (Google les envía la invitación).
 - 🎨 Poner colores por categoría y recordatorios.
 
 ```
@@ -47,7 +48,7 @@ La configuración completa (Telegram, Gemini y Google Cloud) está en el
 | [Riesgos y permisos](docs/05_RIESGOS_Y_PERMISOS.md) | Qué puede tocar el agente y cómo se controla |
 | [Decisiones (ADR)](docs/decisiones/) | Por qué se eligió cada tecnología o diseño |
 | [Casos de prueba](docs/evals/casos_de_prueba.md) | Cómo debe comportarse el agente ante cada situación |
-| [Prompt del agente](prompts/agenda_v1.md) | Instrucciones del sistema, versionadas |
+| [Prompt del agente](prompts/agenda_v2.md) | Instrucciones del sistema, versionadas |
 | [CHANGELOG](CHANGELOG.md) | Historial de cambios |
 
 ## Tecnologías

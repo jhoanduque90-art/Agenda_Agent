@@ -9,7 +9,7 @@
 | Herramienta | Acción | ¿Modifica datos? | ¿Reversible? | ¿Requiere confirmación? |
 |-------------|--------|------------------|--------------|-------------------------|
 | `ver_eventos` | Leer | No | — | No |
-| `crear_evento_plan` | Crear | Sí | Sí (se puede borrar) | ✅ Sí |
+| `crear_evento_plan` | Crear (y enviar invitaciones) | Sí | Evento sí; ⚠️ el correo de invitación ya enviado no | ✅ Sí |
 | `editar_evento` | Modificar | Sí | Parcial (hay que saber el valor anterior) | ✅ Sí |
 | `eliminar_evento` | Borrar | Sí | ⚠️ Solo desde la papelera de Google Calendar | ✅ Sí |
 
@@ -24,7 +24,8 @@ Consulta los eventos de los calendarios **Principal** y **Plan IA** en un rango 
 | `fecha_inicio` | str ISO 8601 | Sí | Ej. `2026-12-01T00:00:00` |
 | `fecha_fin` | str ISO 8601 | Sí | Ej. `2026-12-01T23:59:59` |
 
-**Devuelve:** JSON ordenado por inicio: `[{id, calendario, titulo, inicio, fin}]`.
+**Devuelve:** JSON ordenado por inicio: `[{id, calendario, titulo, inicio, fin, invitados?}]`.
+`invitados` solo aparece si el evento tiene asistentes.
 Los eventos de todo el día traen solo la fecha (`2026-12-01`).
 
 **Errores:** fecha con formato inválido o fallo de autenticación con Google
@@ -36,7 +37,9 @@ Los eventos de todo el día traen solo la fecha (`2026-12-01`).
 
 ## `crear_evento_plan`
 
-Crea un evento en el calendario **Plan IA**. Solo después de que el usuario confirme el plan.
+Crea un evento en el calendario **Plan IA**. Si lleva `invitados`, es una **reunión**: se crea en el
+calendario **Principal** y Google envía la invitación por correo a cada invitado.
+Solo después de que el usuario confirme el plan y los correos exactos.
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|-------------|-------------|
@@ -46,10 +49,14 @@ Crea un evento en el calendario **Plan IA**. Solo después de que el usuario con
 | `descripcion` | str | No | Detalles |
 | `color` | str | No | lavanda, salvia, uva, flamenco, banana, mandarina, pavo real, grafito, arandano, albahaca, tomate. Vacío = sin color |
 | `recordatorio_min` | int | No | Minutos antes para la notificación. `-1` = recordatorio predeterminado |
+| `invitados` | str | No | Correos separados por comas, `;` o espacios. Se quitan repetidos y se pasan a minúsculas |
 
-**Devuelve:** `"Evento creado: <título> (<inicio>, color …, aviso … min antes)"`.
+**Devuelve:** `"Evento creado: <título> (<inicio>, color …, aviso … min antes, calendario Principal, invitación enviada a: …)"`.
 
-**Errores:** `"Color desconocido: …"` o `"Error al crear el evento: …"` (no lanza excepciones).
+**Errores:** `"Color desconocido: …"`, `"Correos inválidos: …"` (no crea nada) o `"Error al crear el evento: …"` (no lanza excepciones).
+
+**Por qué las reuniones van al Principal:** si se crearan en "Plan IA", la invitación les llegaría a
+los invitados desde la dirección técnica de ese calendario (`…@group.calendar.google.com`) y no desde tu correo.
 
 ---
 
@@ -67,13 +74,16 @@ Modifica un evento existente. Lo que se deja vacío no cambia.
 | `nueva_descripcion` | str | No | |
 | `nuevo_color` | str | No | Mismos colores que al crear |
 | `nuevo_recordatorio_min` | int | No | `-1` = no cambiar |
+| `agregar_invitados` | str | No | Correos que se suman a los invitados actuales; reciben la invitación |
 
 **Devuelve:** `"Evento actualizado: <título> (<inicio>)"`.
 
 **Errores:** `"No se indicó ningún cambio."`, `"Color desconocido: …"`,
 `"Es un evento de todo el día; indica también nuevo_fin."` o `"Error al editar el evento: …"`.
 
-**Nota:** no permite quitar un color o un recordatorio, solo cambiarlos.
+**Notificaciones:** si el evento tiene invitados, **cualquier cambio** (hora, título…) les llega por correo.
+
+**Nota:** no permite quitar un color, un recordatorio ni un invitado, solo cambiarlos o agregarlos.
 
 ---
 
@@ -86,7 +96,9 @@ Elimina un evento. Solo después de que el usuario confirme cuál.
 | `evento_id` | str | Sí | Id devuelto por `ver_eventos` |
 | `calendario` | str | Sí | `Principal` o `Plan IA` |
 
-**Devuelve:** `"Evento eliminado: <título>"` · **Errores:** `"Error al eliminar el evento: …"`.
+**Devuelve:** `"Evento eliminado: <título>"` (y `"se notificó la cancelación a los invitados"` si tenía) · **Errores:** `"Error al eliminar el evento: …"`.
+
+Si el evento tenía invitados, Google les envía la **cancelación por correo**.
 
 ---
 

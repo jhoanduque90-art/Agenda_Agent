@@ -10,6 +10,20 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 
 ## [Sin publicar]
 
+### Agregado
+- Reuniones con invitados por correo: parámetro `invitados` en `crear_evento_plan` y
+  `agregar_invitados` en `editar_evento`. Google envía la invitación a cada correo.
+- Validación de correos en código: si alguno es inválido no se crea ni se modifica nada.
+- `ver_eventos` muestra los invitados de cada evento.
+
+### Cambiado
+- Las reuniones con invitados se crean en el calendario **Principal** (la invitación sale de tu correo).
+- Editar o eliminar un evento con invitados les envía la actualización o la cancelación por correo.
+
+### Prompt
+- v2: reglas para reuniones con invitados, confirmación de la lista de correos y cuidado con los
+  correos dictados por voz ([prompts/agenda_v2.md](prompts/agenda_v2.md)).
+
 ### Documentación
 - README, ficha del agente, contrato de herramientas, riesgos y permisos, decisiones (ADR),
   casos de prueba, prompt versionado y este CHANGELOG.

@@ -1,4 +1,5 @@
 import json
+import re
 import unicodedata
 from datetime import datetime
 
@@ -19,6 +20,24 @@ def _color_id(nombre: str):
     limpio = unicodedata.normalize("NFD", nombre.strip().lower())
     limpio = "".join(c for c in limpio if unicodedata.category(c) != "Mn")
     return COLORES.get(limpio)
+
+
+_CORREO = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$")
+
+
+def _correos(texto: str):
+    """Separa una lista de correos (por comas, punto y coma o espacios).
+    Devuelve (válidos, inválidos), sin repetidos y en minúsculas."""
+    validos, invalidos = [], []
+    for parte in re.split(r"[,;\s]+", texto.strip()):
+        if not parte:
+            continue
+        correo = parte.strip().strip("<>").lower()
+        if not _CORREO.match(correo):
+            invalidos.append(parte)
+        elif correo not in validos:
+            validos.append(correo)
+    return validos, invalidos
 
 
 def _parsear(texto: str) -> datetime:
@@ -53,6 +72,8 @@ def ver_eventos(fecha_inicio: str, fecha_fin: str) -> str:
                 "titulo": e.get("summary", "(sin título)"),
                 "inicio": e["start"].get("dateTime", e["start"].get("date")),
                 "fin": e["end"].get("dateTime", e["end"].get("date")),
+                **({"invitados": [a["email"] for a in e["attendees"] if "email" in a]}
+                   if e.get("attendees") else {}),
             })
     resultado.sort(key=lambda x: x["inicio"])
     return json.dumps(resultado, ensure_ascii=False)
@@ -65,9 +86,12 @@ def crear_evento_plan(
     descripcion: str = "",
     color: str = "",
     recordatorio_min: int = -1,
+    invitados: str = "",
 ) -> str:
-    """Crea un evento en el calendario 'Plan IA' del usuario.
-    SOLO usar después de que el usuario haya confirmado explícitamente el plan.
+    """Crea un evento en el calendario 'Plan IA' del usuario. Si lleva invitados, es una reunión:
+    se crea en el calendario 'Principal' y Google envía la invitación por correo a cada invitado.
+    SOLO usar después de que el usuario haya confirmado explícitamente el plan y, si hay
+    invitados, los correos exactos.
 
     Args:
         titulo: título del evento
@@ -78,22 +102,32 @@ def crear_evento_plan(
             banana, mandarina, pavo real, grafito, arandano, albahaca, tomate. Vacío = sin color.
         recordatorio_min: minutos antes del evento para la notificación (ej. 5 o 15).
             -1 = usar el recordatorio predeterminado del calendario.
+        invitados: correos de los invitados separados por comas (opcional),
+            ej. "ana@gmail.com, luis@empresa.com". Vacío = evento sin invitados.
     """
     try:
         servicio = obtener_servicio()
         color_id = _color_id(color) if color else None
         if color and not color_id:
             return f"Color desconocido: '{color}'. Usa uno de: {', '.join(COLORES)}."
+        correos, malos = _correos(invitados) if invitados else ([], [])
+        if malos:
+            return (f"Correos inválidos: {', '.join(malos)}. No se creó el evento; "
+                    "pide al usuario que los corrija.")
         evento = crear_evento(
             servicio, titulo, _parsear(inicio), _parsear(fin), descripcion,
+            calendario="primary" if correos else None,
             color_id=color_id,
             recordatorio_min=recordatorio_min if recordatorio_min >= 0 else None,
+            asistentes=correos,
         )
         extra = ""
         if color_id:
             extra += f", color {color}"
         if recordatorio_min >= 0:
             extra += f", aviso {recordatorio_min} min antes"
+        if correos:
+            extra += f", calendario Principal, invitación enviada a: {', '.join(correos)}"
         return f"Evento creado: {evento['summary']} ({evento['start']['dateTime']}{extra})"
     except Exception as e:
         return f"Error al crear el evento: {e}"
@@ -108,6 +142,7 @@ def editar_evento(
     nueva_descripcion: str = "",
     nuevo_color: str = "",
     nuevo_recordatorio_min: int = -1,
+    agregar_invitados: str = "",
 ) -> str:
     """Modifica un evento existente (título, horario, descripción, color o recordatorio).
     SOLO usar después de que el usuario haya confirmado explícitamente el cambio exacto.
@@ -125,6 +160,9 @@ def editar_evento(
             banana, mandarina, pavo real, grafito, arandano, albahaca, tomate.
         nuevo_recordatorio_min: minutos antes del evento para la notificación (ej. 5 o 15).
             -1 = no cambiar el recordatorio.
+        agregar_invitados: correos a invitar, separados por comas (opcional). Se suman a los
+            invitados actuales y Google les envía la invitación. Si el evento ya tiene
+            invitados, ellos reciben el aviso de cualquier cambio.
     """
     try:
         servicio = obtener_servicio()
@@ -149,6 +187,16 @@ def editar_evento(
                 "overrides": [{"method": "popup", "minutes": nuevo_recordatorio_min}],
             }
 
+        if agregar_invitados:
+            correos, malos = _correos(agregar_invitados)
+            if malos:
+                return f"Correos inválidos: {', '.join(malos)}. No se hizo ningún cambio."
+            actuales = evento.get("attendees", [])
+            ya = {a.get("email", "").lower() for a in actuales}
+            nuevos = [{"email": c} for c in correos if c not in ya]
+            if nuevos:
+                cambios["attendees"] = actuales + nuevos
+
         if nuevo_inicio:
             ini = _parsear(nuevo_inicio)
             if nuevo_fin:
@@ -167,7 +215,11 @@ def editar_evento(
         if not cambios:
             return "No se indicó ningún cambio."
 
-        nuevo = servicio.events().patch(calendarId=cal, eventId=evento_id, body=cambios).execute()
+        con_invitados = bool(cambios.get("attendees") or evento.get("attendees"))
+        nuevo = servicio.events().patch(
+            calendarId=cal, eventId=evento_id, body=cambios,
+            sendUpdates="all" if con_invitados else "none",
+        ).execute()
         return f"Evento actualizado: {nuevo.get('summary', '(sin título)')} ({nuevo['start'].get('dateTime', nuevo['start'].get('date'))})"
     except Exception as e:
         return f"Error al editar el evento: {e}"
@@ -186,7 +238,12 @@ def eliminar_evento(evento_id: str, calendario: str) -> str:
         servicio = obtener_servicio()
         cal = _id_calendario(servicio, calendario)
         evento = servicio.events().get(calendarId=cal, eventId=evento_id).execute()
-        servicio.events().delete(calendarId=cal, eventId=evento_id).execute()
-        return f"Evento eliminado: {evento.get('summary', '(sin título)')}"
+        # Si tenía invitados, Google les envía la cancelación por correo
+        servicio.events().delete(
+            calendarId=cal, eventId=evento_id,
+            sendUpdates="all" if evento.get("attendees") else "none",
+        ).execute()
+        aviso = " (se notificó la cancelación a los invitados)" if evento.get("attendees") else ""
+        return f"Evento eliminado: {evento.get('summary', '(sin título)')}{aviso}"
     except Exception as e:
         return f"Error al eliminar el evento: {e}"

@@ -55,7 +55,16 @@ Reglas:
     * Comidas, descanso, traslados: grafito
     * Fechas límite o cosas urgentes: tomate
     * Cualquier otra cosa: lavanda
-- Cuando propongas un plan, indica entre paréntesis el color y el aviso de cada bloque si los pedí."""
+- Cuando propongas un plan, indica entre paréntesis el color y el aviso de cada bloque si los pedí.
+- Reuniones con invitados: si te pido una reunión con una o más personas por su correo, pásalos en
+  invitados (separados por comas) al crear, o en agregar_invitados al editar. La reunión queda en mi
+  calendario Principal y Google les envía la invitación por correo.
+- Antes de crear una reunión con invitados, muéstrame el título, día, hora y la lista exacta de correos,
+  y avísame que les llegará una invitación. Espera mi confirmación explícita.
+- Los correos dictados por voz suelen transcribirse mal ("arroba", "punto", nombres): escríbelos en
+  formato normal (ana@gmail.com) y pídeme confirmarlos. Nunca inventes ni completes un correo; si falta
+  o no es claro, pregúntame.
+- Si mueves o eliminas un evento que tiene invitados, avísame que ellos recibirán la notificación."""
 
 
 class CuotaAgotada(Exception):

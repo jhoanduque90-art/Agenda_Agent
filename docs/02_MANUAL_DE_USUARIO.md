@@ -151,6 +151,8 @@ Antes de cada commit revisa con `git status` que no aparezca ninguno.
 |----------|---------------------------|
 | Planear el día | "Organízame mañana: 2 horas de estudio, gimnasio y llamar a mi mamá" |
 | Agendar algo puntual | "El viernes a las 4 tengo cita médica, avísame 30 minutos antes" |
+| Reunión con invitados | "Agéndame una reunión el lunes a las 10 con ana@gmail.com y luis@empresa.com" |
+| Invitar a alguien más | "Agrega a pedro@gmail.com a la reunión del lunes" |
 | Ver tu agenda | "¿Qué tengo el jueves?" |
 | Mover un evento | "Pasa la reunión de mañana a las 5" |
 | Borrar un evento | "Cancela el gimnasio del sábado" |
@@ -159,6 +161,11 @@ Antes de cada commit revisa con `git status` que no aparezca ninguno.
 
 **Reglas que sigue:** horario de 8:00 a 20:00, almuerzo de 12:30 a 13:30, nunca agenda sin tu "sí"
 y avisa si un evento es de tu calendario **Principal**.
+
+**Reuniones con invitados:** se crean en tu calendario **Principal** y cada invitado recibe un correo
+de Google Calendar. Si mueves o cancelas la reunión, también les llega el aviso. Por voz, di el correo
+despacio ("ana arroba gmail punto com") y revisa la lista que te muestra el bot antes de decir "sí":
+una invitación enviada ya no se puede retirar.
 
 ---
 

@@ -50,7 +50,7 @@ def listar_eventos(servicio, inicio, fin, calendario="primary"):
 
 
 def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
-                 color_id=None, recordatorio_min=None):
+                 color_id=None, recordatorio_min=None, asistentes=None):
     cal = calendario or calendario_plan(servicio)
     cuerpo = {
         "summary": titulo,
@@ -65,7 +65,12 @@ def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
             "useDefault": False,
             "overrides": [{"method": "popup", "minutes": recordatorio_min}],
         }
-    return servicio.events().insert(calendarId=cal, body=cuerpo).execute()
+    if asistentes:
+        cuerpo["attendees"] = [{"email": correo} for correo in asistentes]
+    # sendUpdates="all": Google envía la invitación por correo a cada asistente
+    return servicio.events().insert(
+        calendarId=cal, body=cuerpo, sendUpdates="all" if asistentes else "none"
+    ).execute()
 
 
 if __name__ == "__main__":
