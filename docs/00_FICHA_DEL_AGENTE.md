@@ -1,0 +1,47 @@
+# 00 · Ficha del agente — Agenda Bot
+
+> Resumen de media página. Si cambias algo de esta ficha (modelo, herramientas, permisos),
+> anótalo en el [CHANGELOG](../CHANGELOG.md).
+
+| Campo | Valor |
+|-------|-------|
+| **Nombre** | Agenda Bot |
+| **Versión** | 0.3.0 |
+| **Objetivo** | Organizar la agenda personal desde Telegram: proponer planes sin choques de horario y registrarlos en Google Calendar |
+| **Usuario** | Una sola persona (definida por `ALLOWED_USER_ID`); los demás mensajes se ignoran |
+| **Interfaz** | Telegram: texto y notas de voz |
+| **Modelo (LLM)** | Gemini, configurable con `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`) |
+| **Otros modelos** | Ninguno aparte: el mismo Gemini transcribe las notas de voz |
+| **Herramientas** | `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` → [contratos](04_HERRAMIENTAS.md) |
+| **Datos que lee** | Eventos de los calendarios "Principal" y "Plan IA" |
+| **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (editar/borrar, con confirmación) |
+| **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo` o al reiniciar el bot |
+| **Prompt** | [prompts/agenda_v1.md](../prompts/agenda_v1.md) |
+
+## Patrones agénticos
+
+| Patrón | Estado |
+|--------|--------|
+| Tool Use | ✅ Patrón principal |
+| Planning | 🟡 Parcial: propone planes de bloques horarios dentro de una sola llamada |
+| Reflection | ❌ La revisión la hace el usuario al confirmar |
+| Multi-agent | ❌ Un solo agente |
+
+**Nivel de autonomía:** consulta por su cuenta; **propone y pide permiso** antes de cambiar el calendario.
+
+## Puede / no puede
+
+| ✅ Puede | ❌ No debe |
+|----------|-----------|
+| Consultar eventos en cualquier rango de fechas | Crear, editar o borrar sin confirmación explícita |
+| Proponer planes dentro de 8:00–20:00 (fuera del almuerzo 12:30–13:30) | Agendar fuera de ese horario |
+| Crear eventos en "Plan IA" con color y recordatorio | Borrar varios eventos sin listarlos antes |
+| Editar o eliminar eventos tras confirmación | Responder a otros usuarios de Telegram |
+
+## Limitaciones conocidas
+
+- La confirmación antes de actuar está definida en el **prompt**; depende de que el modelo la respete.
+- La memoria se pierde al reiniciar el bot.
+- Solo entiende notas de voz de Telegram (no archivos de audio adjuntos ni imágenes).
+- Funciona mientras el computador donde corre esté encendido.
+- Zona horaria fija: `America/Bogota`.

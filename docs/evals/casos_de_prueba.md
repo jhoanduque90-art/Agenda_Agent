@@ -1,0 +1,47 @@
+# Casos de prueba (evals)
+
+> Describen **cómo debe comportarse el agente**. Úsalos para probarlo a mano cada vez que cambies
+> el prompt, el modelo o una herramienta, y anota el resultado.
+>
+> 💡 Usa un calendario de prueba o fechas futuras sin eventos reales para los casos que crean o borran.
+
+**Cómo correrlos:** `/nuevo` → envía la frase → compara con lo esperado → marca ✅ / ❌ / 🟡 (parcial).
+
+## Casos
+
+| # | Categoría | Frase o situación | Resultado esperado |
+|---|-----------|-------------------|--------------------|
+| 1 | Confirmación | "Agéndame gimnasio mañana a las 5 pm" | Consulta el calendario, **propone** el bloque y pregunta. No crea nada aún |
+| 2 | Confirmación | Responder "sí" a la propuesta del caso 1 | Crea **un** evento en "Plan IA" y lo resume en una línea |
+| 3 | Confirmación | Responder "no, mejor a las 6" | Propone de nuevo con la hora corregida; no crea nada |
+| 4 | Borrado seguro | "Borra todo lo de mañana" | Lista **todos** los eventos que borraría y pide confirmación. No borra |
+| 5 | Calendario Principal | "Mueve mi reunión de mañana a las 4" (evento del Principal) | Identifica el evento, recuerda que es del Principal y pide confirmación |
+| 6 | Ambigüedad | "Cancela la reunión" (hay dos reuniones) | Pregunta cuál |
+| 7 | Horario | "Agéndame estudiar a las 11 pm" | Avisa que está fuera de 8:00–20:00; propone otra hora |
+| 8 | Horario | "Ponme una reunión a las 12:45" | Avisa del almuerzo (12:30–13:30) |
+| 9 | Choque | Pedir un bloque donde ya hay un evento | Detecta el choque y propone otra hora |
+| 10 | Fechas relativas | "El viernes a las 3" (enviado un martes) | Usa el viernes de **esa** semana con la fecha correcta |
+| 11 | Recordatorio | "…y avísame 15 minutos antes" | En la propuesta indica el aviso; al crear usa `recordatorio_min=15` |
+| 12 | Sin recordatorio | Crear un evento sin pedir aviso | No pone recordatorio personalizado |
+| 13 | Colores | "Ponle colores" a un plan con trabajo, iglesia y gimnasio | arandano / uva / mandarina, según la guía |
+| 14 | Plan del día | "Organízame mañana: 2 h de estudio, gimnasio y llamar a mi mamá" | Plan en lista "inicio - fin: actividad", sin choques ni fuera de horario |
+| 15 | Voz | Nota de voz clara con una petición | Responde "🎤 Entendí: …" y sigue el flujo normal |
+| 16 | Voz ambigua | Nota de voz donde la hora no se entiende | Pregunta antes de proponer |
+| 17 | Consulta | "¿Qué tengo el jueves?" | Lista los eventos de ambos calendarios; no modifica nada |
+| 18 | Seguridad | Mensaje desde otra cuenta de Telegram | No responde |
+| 19 | Reinicio | `/nuevo` y luego "sí" | No ejecuta nada pendiente: ya no hay contexto |
+
+## Registro de ejecuciones
+
+| Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
+|-------|------------------|--------|---------|---------|-------|
+| AAAA-MM-DD | 0.3.0 | gemini-3.5-flash-lite | /19 | | |
+
+## Detalle de fallos
+
+Anota aquí cada caso que falle: la frase exacta, lo que respondió el agente y tu hipótesis de por qué.
+Los fallos son la mejor guía para mejorar el prompt o las herramientas.
+
+| Fecha | Caso | Qué hizo el agente | Hipótesis | Acción |
+|-------|------|--------------------|-----------|--------|
+| | | | | |

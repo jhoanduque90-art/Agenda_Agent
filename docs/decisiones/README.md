@@ -1,0 +1,20 @@
+# Registro de decisiones (ADR)
+
+Un **ADR** (*Architecture Decision Record*) es una nota corta que explica **por qué** se tomó una
+decisión, qué alternativas había y qué consecuencias trae. El código dice *qué* hace el sistema;
+los ADR dicen *por qué* se hizo así.
+
+> ✏️ Estas primeras decisiones se redactaron a partir del código. Revisa el **Contexto** de cada
+> una y ajústalo con tus razones reales: es la parte que más se aprende escribiendo.
+
+| # | Decisión | Estado |
+|---|----------|--------|
+| [ADR-001](ADR-001-gemini-como-llm.md) | Gemini como LLM y para transcribir la voz | Aceptada |
+| [ADR-002](ADR-002-telegram-como-interfaz.md) | Telegram como interfaz, en modo *polling* | Aceptada |
+| [ADR-003](ADR-003-calendario-plan-ia.md) | Calendario aparte "Plan IA" para los eventos del agente | Aceptada |
+| [ADR-004](ADR-004-confirmacion-humana.md) | Confirmación humana antes de modificar el calendario | Aceptada |
+| [ADR-005](ADR-005-oauth-escritorio.md) | OAuth de aplicación de escritorio con `token.json` local | Aceptada |
+
+**Cómo agregar una:** copia [ADR-000-plantilla.md](ADR-000-plantilla.md), usa el siguiente número
+y no borres las antiguas: si una decisión cambia, crea un ADR nuevo y marca el viejo como
+*Reemplazada por ADR-00X*.
