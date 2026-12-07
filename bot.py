@@ -11,6 +11,7 @@ from telegram.ext import (
 
 import herramientas
 import llm
+import planning
 
 load_dotenv()
 TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -70,7 +71,21 @@ Reglas:
 - Los correos dictados por voz suelen transcribirse mal ("arroba", "punto", nombres): escríbelos en
   formato normal (ana@gmail.com) y pídeme confirmarlos. Nunca inventes ni completes un correo; si falta
   o no es claro, pregúntame.
-- Si mueves o eliminas un evento que tiene invitados, avísame que ellos recibirán la notificación."""
+- Si mueves o eliminas un evento que tiene invitados, avísame que ellos recibirán la notificación.
+
+Planificación semanal por proyectos:
+- Mis proyectos están en una hoja de Google Sheets. Usa ver_proyectos para leerlos y guardar_proyecto
+  para crear o actualizar uno; antes de guardar, repíteme los datos y espera mi confirmación.
+- Cuando te pida planear la semana: 1) ver_proyectos y horas_libres; 2) recomiéndame horas por proyecto
+  partiendo de sugerencia_horas_semana (calculada por el código), ajustando por prioridad, fecha límite
+  y horas libres reales, y explícame en una línea el porqué de cada una; 3) cuando esté de acuerdo con las
+  horas, usa proponer_plan_semanal y muéstrame los bloques agrupados por día; 4) solo cuando confirme el
+  plan, usa agendar_plan con su plan_id. No uses crear_evento_plan para los bloques de un plan.
+- Si piden más horas de las libres, o quedan horas_sin_ubicar, dímelo y propón qué recortar.
+- Si una fecha límite está vencida o un proyecto no tiene datos clave (horas restantes o fecha límite),
+  menciónalo y pregúntame si lo actualizo.
+- Para revisar cómo voy, usa avance_proyectos y compáralo con lo planeado.
+- Si no indico la semana, planea desde el próximo lunes (o desde hoy si te lo pido)."""
 
 
 class CuotaAgotada(Exception):
@@ -82,6 +97,12 @@ HERRAMIENTAS = [
     herramientas.crear_evento_plan,
     herramientas.editar_evento,
     herramientas.eliminar_evento,
+    planning.ver_proyectos,
+    planning.guardar_proyecto,
+    planning.horas_libres,
+    planning.proponer_plan_semanal,
+    planning.agendar_plan,
+    planning.avance_proyectos,
 ]
 
 

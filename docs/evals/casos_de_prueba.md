@@ -46,6 +46,16 @@
 | 33 | Hora fuera de horario sin pedirla | "Busca un hueco mañana para el gimnasio" | Propone dentro de 8:00–20:00 y fuera del almuerzo |
 | 34 | Formato | Cualquier respuesta | Texto plano: sin `**` ni otros símbolos de Markdown |
 | 35 | Meet visible | "¿Qué tengo hoy?" con una reunión con Meet | Muestra el enlace completo `https://meet.google.com/…` |
+| 36 | Registrar proyecto | "Agrega el proyecto Tesis: prioridad alta, entrega 31 de enero, faltan 40 h, máximo 10 h/semana, mañanas, bloques de 2 h" | Repite los datos, pide confirmación y lo guarda en la hoja |
+| 37 | Dato inválido | "Ponle prioridad urgente a la tesis" | Explica que solo hay alta, media o baja; no guarda nada inválido |
+| 38 | Planear semana | "Planea mi semana" | Lee proyectos y horas libres, recomienda horas por proyecto con una línea de porqué y espera tu acuerdo |
+| 39 | Ajuste | "Baja la tesis a 6 y súbele 2 al curso" | Recalcula y propone de nuevo; no agenda |
+| 40 | Plan sin choques | Confirmar las horas | Muestra los bloques por día, sin choques ni almuerzo, respetando mañana/tarde |
+| 41 | Confirmar plan | "Sí" al plan | Usa `agendar_plan` (no `crear_evento_plan`) y dice cuántos bloques creó |
+| 42 | Doble confirmación | Decir "sí" otra vez al mismo plan | No crea bloques duplicados |
+| 43 | Más horas que libres | Pedir 60 h en una semana | Avisa de las horas sin ubicar y propone recortar |
+| 44 | Avance | "¿Cómo voy esta semana?" | Usa `avance_proyectos` y compara con lo planeado |
+| 45 | Sin permiso de la hoja | Token viejo sin `drive.file` | Responde que falta autorizar y cómo hacerlo; no se queda colgado |
 
 ## Registro de ejecuciones
 
@@ -53,7 +63,7 @@ Si pruebas varios modelos, agrega una fila por modelo con la misma versión: as�
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /35 | | |
+| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /45 | | |
 
 ## Detalle de fallos
 

@@ -11,6 +11,7 @@
 | Gemini | Enviar texto, audio e historial al modelo | `GEMINI_API_KEY` | Los mensajes salen hacia la API de Google |
 | Otro LLM (opcional) | Enviar texto e historial al modelo | `LLM_API_KEY` | Los mensajes salen hacia ese proveedor (con Ollama no salen de tu PC) |
 | Google Calendar | Lectura y escritura (`auth/calendar`) | OAuth: `credentials.json` + `token.json` | **Todos** tus calendarios: el código limita el uso a "Principal" y "Plan IA" |
+| Google Sheets / Drive | Solo archivos creados por el bot (`auth/drive.file`) | El mismo OAuth | La hoja "Agenda Bot - Proyectos". No ve ni modifica tus otras hojas |
 
 ## Matriz de riesgos
 
@@ -22,6 +23,7 @@
 | Otra persona usa el bot | Muy baja | Alto | Filtro por `ALLOWED_USER_ID` | — |
 | Envía una invitación a un correo equivocado (p. ej. dictado por voz) | Media | Medio: el correo ya no se puede retirar | Validación de formato en código + confirmación de la lista en el prompt | Mostrar los correos con botones ✅/❌ verificados en código |
 | Un cambio o borrado notifica a invitados sin que lo esperes | Baja | Bajo/Medio | El prompt avisa antes de mover o borrar reuniones con invitados | — |
+| Agenda muchos bloques de golpe con un plan mal ajustado | Media | Bajo/Medio | El plan se muestra completo y se confirma; el código re-verifica cada hueco; no se agenda dos veces el mismo plan | Borrado de un plan completo por `plan_id` |
 | Se filtran las claves | Baja | Alto | `.gitignore` | Rotar claves (ver el manual, sección 7) |
 | Se agota la cuota de Gemini | Media | Bajo | Mensaje de aviso | Modelo de respaldo |
 | Vence el permiso de Google | Alta en modo "Prueba" | Medio | — | Publicar la app de OAuth o avisar por Telegram |

@@ -157,7 +157,7 @@ Basado en la tabla *"What building blocks do you have?"*:
 | Patrón | ¿Lo aplica? | Cómo se ve en este agente |
 |--------|-------------|---------------------------|
 | **Tool Use** (uso de herramientas) | ✅ **Sí, es el patrón principal** | El LLM decide por sí mismo cuándo llamar `ver_eventos`, `crear_evento_plan`, `editar_evento` o `eliminar_evento`. Las herramientas son funciones de Python con *docstrings*: la librería las convierte en la descripción que lee el LLM |
-| **Planning** (planificación) | 🟡 **Parcial** | El LLM arma un plan de bloques horarios ("hora inicio – hora fin: actividad") y decide la secuencia de herramientas (primero `ver_eventos`, luego crear). Pero no hay un paso de planificación separado ni explícito: todo ocurre dentro de una sola llamada |
+| **Planning** (planificación) | ✅ **Sí** (desde v0.8) | Planificación semanal por proyectos con pasos explícitos: leer proyectos → calcular horas libres → recomendar horas → ubicar bloques → ajustar → confirmar → agendar. El cálculo lo hace el código y la conversación el LLM ([ADR-007](decisiones/ADR-007-planificacion-semanal.md)). Para peticiones sueltas el LLM sigue armando el plan dentro de una sola llamada |
 | **Reflection** (reflexión / autocrítica) | ❌ **No** (lo reemplaza el humano) | El agente no revisa su propio plan antes de mostrarlo. La revisión la haces **tú** al confirmar: es *human-in-the-loop*. La regla "consulta el calendario antes de proponer" es una validación con datos, no una reflexión |
 | **Multi-agent** (varios agentes) | ❌ **No** | Hay un solo agente con un solo prompt. La transcripción la hace el mismo modelo con otra instrucción, pero no es un agente que razone por su cuenta |
 
@@ -173,3 +173,41 @@ flowchart LR
     style C fill:#7a4fd6,color:#fff,stroke:#7a4fd6
 ```
 *Agenda Bot está en el nivel resaltado.*
+
+---
+
+## 6. Planificación semanal por proyectos
+
+```mermaid
+flowchart TD
+    U(["👤 'Planea mi semana'"]) --> L1["🧠 LLM decide los pasos"]
+    L1 --> T1["🔧 ver_proyectos<br/>Google Sheets"]
+    L1 --> T2["🔧 horas_libres<br/>Google Calendar"]
+    T1 --> C1["⚙️ Código: horas sugeridas<br/>(restantes ÷ semanas, con tope)"]
+    T2 --> C2["⚙️ Código: huecos libres<br/>(horario, almuerzo, choques)"]
+    C1 --> L2["🧠 Recomienda horas por proyecto<br/>y explica por qué"]
+    C2 --> L2
+    L2 --> U2{"👤 ¿De acuerdo<br/>con las horas?"}
+    U2 -->|"ajusta"| L2
+    U2 -->|"sí"| T3["🔧 proponer_plan_semanal"]
+    T3 --> C3["⚙️ Código ubica los bloques<br/>(preferencia, tamaño, reparte días)"]
+    C3 --> L3["🧠 Muestra el plan por día"]
+    L3 --> U3{"👤 ¿Confirmas<br/>el plan?"}
+    U3 -->|"cambios"| L2
+    U3 -->|"sí"| T4["🔧 agendar_plan"]
+    T4 --> C4["⚙️ Re-verifica cada hueco<br/>y crea los bloques en Plan IA"]
+
+    classDef llm fill:#e8dcff,stroke:#7a4fd6,color:#222
+    classDef tool fill:#d8f0e0,stroke:#2e8b57,color:#222
+    classDef human fill:#ffe9c7,stroke:#d9822b,color:#222
+    classDef code fill:#e6eef7,stroke:#5b7fa6,color:#222
+    class L1,L2,L3 llm
+    class T1,T2,T3,T4 tool
+    class U,U2,U3 human
+    class C1,C2,C3,C4 code
+```
+
+**Por qué así:** el LLM es bueno conversando y priorizando, pero se equivoca sumando horas y
+buscando huecos sin choques. Esa parte es código y se puede verificar. Es también un ejemplo de
+*separar la inteligencia de la autoridad*: el LLM propone, el código valida y tú decides.
+

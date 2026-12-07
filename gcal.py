@@ -1,6 +1,5 @@
-import os
 import uuid
-from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from google.auth.transport.requests import Request
@@ -8,24 +7,57 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
-SCOPES = ["https://www.googleapis.com/auth/calendar"]
+SCOPES = [
+    "https://www.googleapis.com/auth/calendar",
+    # Solo los archivos que crea el propio bot (la hoja de proyectos), no todas tus hojas
+    "https://www.googleapis.com/auth/drive.file",
+]
 ZONA = ZoneInfo("America/Bogota")
 NOMBRE_ZONA = "America/Bogota"
 
+# Rutas absolutas: funcionan aunque el bot se inicie desde otra carpeta
+CARPETA = Path(__file__).resolve().parent
+TOKEN = CARPETA / "token.json"
+CREDENCIALES = CARPETA / "credentials.json"
+
+
+class FaltaAutorizacion(Exception):
+    pass
+
+
+def credenciales(interactivo: bool = False):
+    """Devuelve las credenciales de Google. Si faltan o no incluyen todos los permisos:
+    - interactivo=True (python gcal.py): abre el navegador para autorizar.
+    - interactivo=False (el bot): lanza FaltaAutorizacion en vez de quedarse esperando."""
+    creds = None
+    if TOKEN.exists():
+        creds = Credentials.from_authorized_user_file(str(TOKEN))
+        if not set(SCOPES) <= set(creds.scopes or []):
+            creds = None  # el token es viejo: le faltan permisos (p. ej. Sheets)
+    if creds and not creds.valid and creds.expired and creds.refresh_token:
+        try:
+            creds.refresh(Request())
+            TOKEN.write_text(creds.to_json())
+        except Exception:
+            creds = None  # permiso vencido o revocado
+    if not creds or not creds.valid:
+        if not interactivo:
+            raise FaltaAutorizacion(
+                "Falta autorizar Google o el permiso venció. Detén el bot, borra token.json "
+                "y ejecuta: python gcal.py"
+            )
+        flujo = InstalledAppFlow.from_client_secrets_file(str(CREDENCIALES), SCOPES)
+        creds = flujo.run_local_server(port=0)
+        TOKEN.write_text(creds.to_json())
+    return creds
+
 
 def obtener_servicio():
-    creds = None
-    if os.path.exists("token.json"):
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flujo = InstalledAppFlow.from_client_secrets_file("credentials.json", SCOPES)
-            creds = flujo.run_local_server(port=0)
-        with open("token.json", "w") as f:
-            f.write(creds.to_json())
-    return build("calendar", "v3", credentials=creds)
+    return build("calendar", "v3", credentials=credenciales())
+
+
+def obtener_sheets():
+    return build("sheets", "v4", credentials=credenciales())
 
 
 def calendario_plan(servicio, nombre="Plan IA"):
@@ -51,7 +83,8 @@ def listar_eventos(servicio, inicio, fin, calendario="primary"):
 
 
 def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
-                 color_id=None, recordatorio_min=None, asistentes=None, con_meet=False):
+                 color_id=None, recordatorio_min=None, asistentes=None, con_meet=False,
+                 propiedades=None):
     cal = calendario or calendario_plan(servicio)
     cuerpo = {
         "summary": titulo,
@@ -70,6 +103,9 @@ def crear_evento(servicio, titulo, inicio, fin, descripcion="", calendario=None,
         cuerpo["attendees"] = [{"email": correo} for correo in asistentes]
     if con_meet:
         cuerpo["conferenceData"] = solicitud_meet()
+    if propiedades:
+        # Datos ocultos del evento (p. ej. a qué proyecto pertenece un bloque de planificación)
+        cuerpo["extendedProperties"] = {"private": propiedades}
     # sendUpdates="all": Google envía la invitación por correo a cada asistente
     # conferenceDataVersion=1: necesario para que Google cree el enlace de Meet
     return servicio.events().insert(
@@ -97,14 +133,9 @@ def enlace_meet(evento):
 
 
 if __name__ == "__main__":
-    servicio = obtener_servicio()
-
-    manana = datetime.now(ZONA).replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(days=1)
-    evento = crear_evento(
-        servicio,
-        "Prueba Agenda Bot",
-        manana,
-        manana + timedelta(minutes=30),
-        "Evento de prueba creado por mi agente",
-    )
-    print("Evento creado:", evento["summary"], "|", evento["start"]["dateTime"])
+    # Autoriza (abre el navegador si hace falta) y prepara el calendario y la hoja de proyectos
+    credenciales(interactivo=True)
+    print("Autorización OK.")
+    print("Calendario 'Plan IA':", calendario_plan(obtener_servicio()))
+    import planning
+    print("Hoja de proyectos:", planning.url_hoja())

@@ -10,6 +10,27 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 
 ## [Sin publicar]
 
+### Agregado
+- **Planificación semanal por proyectos** (`planning.py`, [ADR-007](docs/decisiones/ADR-007-planificacion-semanal.md)):
+  proyectos en Google Sheets, horas sugeridas calculadas en código, huecos libres sin choques,
+  reparto de bloques por preferencia y tamaño, confirmación y agendado con re-verificación.
+- Herramientas `ver_proyectos`, `guardar_proyecto`, `horas_libres`, `proponer_plan_semanal`,
+  `agendar_plan` y `avance_proyectos`.
+- Horario de planificación configurable en `.env` (`PLAN_DIAS`, `PLAN_INICIO`, `PLAN_FIN`, `PLAN_ALMUERZO`).
+
+### Cambiado
+- Nuevo permiso de Google `drive.file` (solo archivos creados por el bot). Hay que volver a autorizar.
+- `python gcal.py` ahora solo autoriza y prepara el calendario y la hoja; ya no crea un evento de prueba.
+
+### Corregido
+- Rutas absolutas para `token.json` y `credentials.json` (el bot funciona aunque se inicie desde otra carpeta).
+- Si falta la autorización o venció, el bot avisa en lugar de quedarse esperando un navegador.
+
+### Prompt
+- v5: reglas del flujo de planificación ([prompts/agenda_v5.md](prompts/agenda_v5.md)).
+
+## [0.8.0] - 2026-12-03
+
 ### Prompt
 - v4 ([prompts/agenda_v4.md](prompts/agenda_v4.md)):
   - El horario 8:00–20:00 pasa a ser una preferencia para buscar huecos; si el usuario da una hora

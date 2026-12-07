@@ -12,19 +12,20 @@
 | **Interfaz** | Telegram: texto y notas de voz |
 | **Modelo (LLM)** | Intercambiable con `LLM_PROVEEDOR` / `LLM_MODELO` ([ADR-006](decisiones/ADR-006-capa-llm-multiproveedor.md)). Por defecto Gemini `gemini-3.5-flash-lite` |
 | **Otros modelos** | Ninguno aparte: el mismo Gemini transcribe las notas de voz |
-| **Herramientas** | `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` → [contratos](04_HERRAMIENTAS.md) |
+| **Herramientas** | Calendario: `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` · Planificación: `ver_proyectos`, `guardar_proyecto`, `horas_libres`, `proponer_plan_semanal`, `agendar_plan`, `avance_proyectos` → [contratos](04_HERRAMIENTAS.md) |
 | **Datos que lee** | Eventos de los calendarios "Principal" y "Plan IA" |
 | **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (reuniones con invitados; editar/borrar, con confirmación) |
 | **Envía correos** | Sí, a través de Google Calendar: invitaciones, cambios y cancelaciones de reuniones con invitados |
 | **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo`, al reiniciar el bot o tras 30 min sin mensajes (`INACTIVIDAD_MIN`) |
-| **Prompt** | [prompts/agenda_v4.md](../prompts/agenda_v4.md) |
+| **Prompt** | [prompts/agenda_v5.md](../prompts/agenda_v5.md) |
+| **Datos de proyectos** | Hoja de Google Sheets "Agenda Bot - Proyectos", creada por el bot (permiso `drive.file`) |
 
 ## Patrones agénticos
 
 | Patrón | Estado |
 |--------|--------|
 | Tool Use | ✅ Patrón principal |
-| Planning | 🟡 Parcial: propone planes de bloques horarios dentro de una sola llamada |
+| Planning | ✅ Planificación semanal por proyectos: el código calcula horas y huecos, el LLM recomienda y ajusta contigo ([ADR-007](decisiones/ADR-007-planificacion-semanal.md)) |
 | Reflection | ❌ La revisión la hace el usuario al confirmar |
 | Multi-agent | ❌ Un solo agente |
 

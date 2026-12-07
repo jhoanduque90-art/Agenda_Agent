@@ -47,7 +47,9 @@ flowchart LR
 | `bot.py` | Bot de Telegram e instrucciones del agente | ✅ |
 | `llm.py` | Conexión con el modelo (Gemini u otro proveedor), ciclo de herramientas y transcripción de voz | ✅ |
 | `herramientas.py` | Las 4 herramientas que el LLM puede usar (ver, crear, editar, eliminar) | ✅ |
-| `gcal.py` | Conexión y autenticación con Google Calendar; se puede ejecutar solo para probar | ✅ |
+| `gcal.py` | Conexión y autenticación con Google (Calendar y la hoja de proyectos); ejecútalo para autorizar | ✅ |
+| `planning.py` | Planificación semanal: proyectos en Sheets, horas libres, reparto de bloques | ✅ |
+| `proyectos_sheet_id.txt` | ID de tu hoja de proyectos (se crea solo) | ❌ |
 | `requirements.txt` | Lista de librerías con su versión | ✅ |
 | `docs/` | Esta documentación | ✅ |
 | `.env` | Claves: Telegram, tu ID, Gemini, modelo | ❌ **secreto** |
@@ -98,7 +100,8 @@ El bot solo te responde a ti. Para saber tu ID numérico, escríbele a un bot co
 Esta es la parte más larga, porque el bot necesita **tu permiso** para tocar tu calendario.
 
 1. Entra a **Google Cloud Console** (https://console.cloud.google.com) y crea un **proyecto nuevo**.
-2. **APIs y servicios → Biblioteca** → busca **Google Calendar API** → **Habilitar**.
+2. **APIs y servicios → Biblioteca** → busca **Google Calendar API** → **Habilitar**. Haz lo mismo con
+   **Google Sheets API** (para la hoja de proyectos de la planificación semanal).
 3. Configura la **pantalla de consentimiento de OAuth** (en la consola nueva se llama
    *Google Auth Platform*):
    - Tipo de usuario: **Externo**.
@@ -128,9 +131,13 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 python gcal.py
 ```
 
-- Se abre el navegador → eliges tu cuenta → aceptas el permiso de Calendar
-  (aparece un aviso de "app no verificada": es normal porque la app es tuya; continúa).
-- Se crea `token.json` y el calendario **"Plan IA"**, con un evento de prueba mañana a las 9:00.
+- Se abre el navegador → eliges tu cuenta → aceptas los permisos de **Calendar** y de **archivos de
+  Drive creados por esta app** (aparece un aviso de "app no verificada": es normal porque la app es tuya; continúa).
+- Se crea `token.json`, el calendario **"Plan IA"** y la hoja **"Agenda Bot - Proyectos"** en tu Google Drive.
+  El programa imprime el enlace de la hoja.
+
+> Si ya tenías el bot funcionando antes de la planificación semanal, tu `token.json` no tiene el permiso
+> de la hoja: borra `token.json` y vuelve a ejecutar `python gcal.py`. Si no lo haces, el bot te avisará.
 
 ### Paso 8 · Encender el bot
 
@@ -154,6 +161,7 @@ Antes de cada commit revisa con `git status` que no aparezca ninguno.
 | Quieres… | Escríbele o dile por voz… |
 |----------|---------------------------|
 | Planear el día | "Organízame mañana: 2 horas de estudio, gimnasio y llamar a mi mamá" |
+| Planear la semana | "Planea mi semana" · "Agrega el proyecto Tesis con prioridad alta…" · "¿Cómo voy?" |
 | Agendar algo puntual | "El viernes a las 4 tengo cita médica, avísame 30 minutos antes" |
 | Reunión con invitados | "Agéndame una reunión el lunes a las 10 con ana@gmail.com y luis@empresa.com" |
 | Invitar a alguien más | "Agrega a pedro@gmail.com a la reunión del lunes" |
@@ -179,6 +187,42 @@ despacio ("ana arroba gmail punto com") y revisa la lista que te muestra el bot 
 una invitación enviada ya no se puede retirar.
 
 ---
+
+### Planificación semanal por proyectos
+
+1. **Registra tus proyectos.** Escríbele, por ejemplo: *"Agrega el proyecto Tesis: prioridad alta, entrega
+   el 31 de enero, me faltan unas 40 horas, máximo 10 horas por semana, prefiero las mañanas en bloques
+   de 2 horas"*. También puedes llenar la hoja **"Agenda Bot - Proyectos"** a mano:
+
+   | Columna | Qué poner |
+   |---------|-----------|
+   | Proyecto | Nombre |
+   | Prioridad | alta, media o baja |
+   | Fecha límite | AAAA-MM-DD (opcional) |
+   | Horas restantes | Horas de trabajo que faltan (opcional) |
+   | Máx horas/semana | Tope semanal (opcional) |
+   | Preferencia | mañana, tarde o cualquiera |
+   | Bloque (min) | Duración de cada bloque, de 30 a 240 |
+   | Color | Color de los bloques en el calendario |
+   | Activo | sí / no (para pausar un proyecto) |
+   | Notas | Libre |
+
+2. **Pide el plan:** *"Planea mi semana"*. El bot calcula tus horas libres, te recomienda horas por
+   proyecto y te explica por qué. Ajusta lo que quieras (*"baja la tesis a 6"*).
+3. **Revisa los bloques** que te propone, agrupados por día, y di **"sí"** para crearlos en "Plan IA".
+4. **Revisa tu avance:** *"¿Cómo voy esta semana?"*.
+
+Cómo calcula la sugerencia: horas restantes ÷ semanas hasta la fecha límite, con el tope semanal.
+Si no hay datos, usa la prioridad (alta 6 h, media 4 h, baja 2 h).
+
+El horario de planificación se configura en `.env` (opcional):
+
+```env
+PLAN_DIAS=0,1,2,3,4,5        # 0 = lunes ... 6 = domingo
+PLAN_INICIO=08:00
+PLAN_FIN=20:00
+PLAN_ALMUERZO=12:30-13:30
+```
 
 ### Cambiar tu horario habitual
 
@@ -215,6 +259,8 @@ Todo se hace en `.env`; después reinicia el bot. Al arrancar muestra
 | El bot no responde nada | No está corriendo, o escribes desde otra cuenta | Revisa la ventana de `python bot.py` y `ALLOWED_USER_ID` |
 | "Se agotó la cuota…" | Límite gratis de Gemini | Espera o cambia `GEMINI_MODEL` |
 | "El modelo de IA no respondió…" | Cualquier error del modelo (red, clave, nombre del modelo, saturación) | Mira el `ERROR:` que imprime la consola |
+| "Falta autorizar Google o el permiso venció" | `token.json` sin el permiso de la hoja, vencido o revocado | Detén el bot, borra `token.json` y ejecuta `python gcal.py` |
+| "No encuentro ese plan" | El bot se reinició entre la propuesta y el "sí" | Pide el plan de nuevo |
 | `No module named 'openai'` | Usas otro proveedor sin la librería | `pip install openai` |
 | `Connection refused` con Ollama | Ollama no está abierto | Abre Ollama y revisa `ollama list` |
 | Se queda pensando para siempre al usar el calendario | `token.json` vencido: intenta abrir el navegador | Detén el bot, borra `token.json`, ejecuta `python gcal.py` |

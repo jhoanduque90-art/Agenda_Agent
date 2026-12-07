@@ -12,6 +12,12 @@
 | `crear_evento_plan` | Crear (y enviar invitaciones) | Sí | Evento sí; ⚠️ el correo de invitación ya enviado no | ✅ Sí |
 | `editar_evento` | Modificar | Sí | Parcial (hay que saber el valor anterior) | ✅ Sí |
 | `eliminar_evento` | Borrar | Sí | ⚠️ Solo desde la papelera de Google Calendar | ✅ Sí |
+| `ver_proyectos` | Leer la hoja de proyectos | No | — | No |
+| `guardar_proyecto` | Crear/actualizar un proyecto en la hoja | Sí | Sí (se edita en la hoja) | ✅ Sí |
+| `horas_libres` | Calcular huecos de la semana | No | — | No |
+| `proponer_plan_semanal` | Ubicar bloques (sin crearlos) | No | — | No |
+| `agendar_plan` | Crear los bloques de un plan | Sí | Sí (se pueden borrar) | ✅ Sí |
+| `avance_proyectos` | Sumar horas agendadas por proyecto | No | — | No |
 
 ---
 
@@ -103,6 +109,22 @@ Elimina un evento. Solo después de que el usuario confirme cuál.
 Si el evento tenía invitados, Google les envía la **cancelación por correo**.
 
 ---
+
+## Herramientas de planificación (`planning.py`)
+
+| Herramienta | Parámetros | Devuelve |
+|-------------|-----------|----------|
+| `ver_proyectos` | — | JSON con la URL de la hoja y cada proyecto con `sugerencia_horas_semana`, `semanas_hasta_limite` y `fecha_limite_vencida` |
+| `guardar_proyecto` | `nombre` (obligatorio), `prioridad`, `fecha_limite`, `horas_restantes`, `max_horas_semana`, `preferencia`, `bloque_min`, `color`, `activo`, `notas` | "Proyecto creado/actualizado". Solo cambia los campos indicados; valida prioridad, fecha, preferencia, color y tamaño de bloque |
+| `horas_libres` | `fecha_inicio` | JSON con el total de horas libres y los huecos por día (7 días) |
+| `proponer_plan_semanal` | `fecha_inicio`, `asignacion` (JSON `{"Proyecto": horas}`) | JSON con `plan_id`, horas por proyecto, `horas_sin_ubicar` y los bloques. **No crea nada** |
+| `agendar_plan` | `plan_id` | Crea los bloques en "Plan IA" con el proyecto en `extendedProperties`. Re-verifica cada hueco y no agenda dos veces el mismo plan |
+| `avance_proyectos` | `fecha_inicio`, `fecha_fin` | Horas agendadas por proyecto y cuántas ya pasaron |
+
+**Cómo se ubican los bloques:** proyectos ordenados por prioridad y fecha límite; para cada uno se
+reparten los bloques alternando días, en pasadas de más a menos exigente: bloque completo en el horario
+preferido → bloque completo en cualquier horario → pedazos más cortos (mínimo 30 min). Lo que no cabe
+se reporta en `horas_sin_ubicar`.
 
 ## Funciones de apoyo (no son herramientas del LLM)
 
