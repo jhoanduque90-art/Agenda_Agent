@@ -23,6 +23,10 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 - `python gcal.py` ahora solo autoriza y prepara el calendario y la hoja; ya no crea un evento de prueba.
 
 ### Corregido
+- Respuestas perdidas por el límite de mensajes de Telegram (`RetryAfter`): ahora el bot espera y reintenta; también reintenta ante errores de red pasajeros.
+- Respuestas de más de 4096 caracteres: se dividen en varios mensajes.
+- Manejador de errores: un error se registra en una línea en vez de un bloque largo.
+- Los mensajes editados en Telegram ya no producen error.
 - Rutas absolutas para `token.json` y `credentials.json` (el bot funciona aunque se inicie desde otra carpeta).
 - Si falta la autorización o venció, el bot avisa en lugar de quedarse esperando un navegador.
 

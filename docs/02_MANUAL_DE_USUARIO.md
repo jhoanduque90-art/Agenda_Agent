@@ -260,6 +260,8 @@ Todo se hace en `.env`; después reinicia el bot. Al arrancar muestra
 | "Se agotó la cuota…" | Límite gratis de Gemini | Espera o cambia `GEMINI_MODEL` |
 | "El modelo de IA no respondió…" | Cualquier error del modelo (red, clave, nombre del modelo, saturación) | Mira el `ERROR:` que imprime la consola |
 | "Falta autorizar Google o el permiso venció" | `token.json` sin el permiso de la hoja, vencido o revocado | Detén el bot, borra `token.json` y ejecuta `python gcal.py` |
+| `Flood control exceeded` / "Telegram pidió esperar" | El bot envió muchos mensajes seguidos y Telegram lo frenó | Nada: el bot espera y reintenta solo. Evita enviar varios mensajes mientras responde |
+| `Bad Gateway` / "Aviso de red con Telegram" | Falla pasajera de los servidores de Telegram o de tu red | Nada: se reintenta solo. Si dura varios minutos, revisa tu conexión |
 | "No encuentro ese plan" | El bot se reinició entre la propuesta y el "sí" | Pide el plan de nuevo |
 | `No module named 'openai'` | Usas otro proveedor sin la librería | `pip install openai` |
 | `Connection refused` con Ollama | Ollama no está abierto | Abre Ollama y revisa `ollama list` |

@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 from telegram import Update
+from telegram.error import NetworkError, RetryAfter, TimedOut
 from telegram.ext import (
     ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters,
 )
@@ -88,6 +89,48 @@ Planificación semanal por proyectos:
 - Si no indico la semana, planea desde el próximo lunes (o desde hoy si te lo pido)."""
 
 
+MAX_TELEGRAM = 4000  # Telegram admite hasta 4096 caracteres por mensaje
+
+
+def _partes(texto: str):
+    """Divide un texto largo en partes que quepan en un mensaje de Telegram (corta en saltos de línea)."""
+    partes = []
+    while len(texto) > MAX_TELEGRAM:
+        corte = texto.rfind("\n", 0, MAX_TELEGRAM)
+        corte = corte if corte > 0 else MAX_TELEGRAM
+        partes.append(texto[:corte])
+        texto = texto[corte:].lstrip("\n")
+    return partes + [texto]
+
+
+async def enviar(update: Update, texto: str):
+    """Envía un mensaje sin perderlo: si Telegram pide esperar (límite de mensajes), espera y
+    reintenta; si hay un error de red pasajero, reintenta una vez."""
+    for parte in _partes(texto or "(sin respuesta)"):
+        for intento in range(3):
+            try:
+                await update.effective_message.reply_text(parte)
+                break
+            except RetryAfter as e:
+                espera = e.retry_after.total_seconds() if hasattr(e.retry_after, "total_seconds") else e.retry_after
+                print(f"Telegram pidió esperar {espera:.0f} s (límite de mensajes). Reintentando...")
+                await asyncio.sleep(espera + 1)
+            except (TimedOut, NetworkError) as e:
+                if intento == 2:
+                    raise
+                print(f"Error de red con Telegram ({e}). Reintentando...")
+                await asyncio.sleep(2)
+
+
+async def manejar_error(update: object, context: ContextTypes.DEFAULT_TYPE):
+    """Registra los errores en una línea. Los errores de red pasajeros solo se anotan."""
+    error = context.error
+    if isinstance(error, (NetworkError, TimedOut)):
+        print(f"Aviso de red con Telegram (se reintenta solo): {error}")
+        return
+    print(f"ERROR: {error!r}")
+
+
 class CuotaAgotada(Exception):
     pass
 
@@ -146,7 +189,7 @@ async def atender(update: Update, context: ContextTypes.DEFAULT_TYPE, texto: str
     ahora = datetime.now(ZONA)
     chat, se_reinicio = conversacion_actual(context, ahora)
     if se_reinicio:
-        await update.message.reply_text(
+        await enviar(update, 
             f"🔄 Pasaron más de {INACTIVIDAD_MIN} min sin hablar: empecé una conversación nueva. "
             "Si me respondías a una propuesta anterior, repíteme qué quieres agendar."
         )
@@ -155,22 +198,24 @@ async def atender(update: Update, context: ContextTypes.DEFAULT_TYPE, texto: str
     try:
         respuesta = await con_reintentos(chat.enviar, f"{marca}\n{texto}")
     except CuotaAgotada:
-        await update.message.reply_text(
+        await enviar(update, 
             "Se agotó la cuota del modelo de IA. Intenta más tarde o cambia de modelo."
         )
         return
 
     if respuesta is None:
-        await update.message.reply_text(
+        await enviar(update, 
             "El modelo de IA no respondió (saturado o con error). Intenta de nuevo en un minuto."
         )
         return
 
-    await update.message.reply_text(respuesta or "(sin respuesta)")
+    await enviar(update, respuesta)
 
 
 async def texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id != MI_ID:
+        return
+    if update.message is None:  # mensaje editado: se ignora
         return
     await atender(update, context, update.message.text)
 
@@ -179,7 +224,7 @@ async def voz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id != MI_ID:
         return
     if not llm.puede_transcribir():
-        await update.message.reply_text("Las notas de voz necesitan GEMINI_API_KEY en el .env.")
+        await enviar(update, "Las notas de voz necesitan GEMINI_API_KEY en el .env.")
         return
     archivo = await update.message.voice.get_file()
     audio = bytes(await archivo.download_as_bytearray())
@@ -187,14 +232,14 @@ async def voz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         transcripcion = await con_reintentos(llm.transcribir_audio, audio, "audio/ogg")
     except CuotaAgotada:
-        await update.message.reply_text("Se agotó la cuota de Gemini para transcribir. Intenta más tarde.")
+        await enviar(update, "Se agotó la cuota de Gemini para transcribir. Intenta más tarde.")
         return
 
     if not transcripcion:
-        await update.message.reply_text("No pude entender el audio, ¿lo repites?")
+        await enviar(update, "No pude entender el audio, ¿lo repites?")
         return
 
-    await update.message.reply_text(f"🎤 Entendí: {transcripcion}")
+    await enviar(update, f"🎤 Entendí: {transcripcion}")
     await atender(update, context, transcripcion)
 
 
@@ -202,12 +247,13 @@ async def nuevo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id != MI_ID:
         return
     context.application.bot_data["chat"] = nueva_conversacion()
-    await update.message.reply_text("Conversación reiniciada.")
+    await enviar(update, "Conversación reiniciada.")
 
 
 app = ApplicationBuilder().token(TOKEN).build()
 app.add_handler(CommandHandler("nuevo", nuevo))
 app.add_handler(MessageHandler(filters.VOICE, voz))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, texto))
+app.add_error_handler(manejar_error)
 print(f"Bot corriendo... (proveedor: {llm.proveedor()}, modelo: {llm.modelo()})")
 app.run_polling()
