@@ -18,6 +18,10 @@
 | `proponer_plan_semanal` | Ubicar bloques (sin crearlos) | No | — | No |
 | `agendar_plan` | Crear los bloques de un plan | Sí | Sí (se pueden borrar) | ✅ Sí |
 | `avance_proyectos` | Sumar horas agendadas por proyecto | No | — | No |
+| `crear_tarea` | Crear un recordatorio en Google Tasks | Sí | Sí | No, si la petición es clara (no toca el calendario) |
+| `ver_tareas` | Listar tareas | No | — | No |
+| `completar_tarea` | Marcar una tarea como hecha | Sí | Sí (desmarcar en la app) | No |
+| `eliminar_tarea` | Borrar una tarea | Sí | ⚠️ No por la API | ✅ Sí |
 
 ---
 
@@ -125,6 +129,17 @@ Si el evento tenía invitados, Google les envía la **cancelación por correo**.
 reparten los bloques alternando días, en pasadas de más a menos exigente: bloque completo en el horario
 preferido → bloque completo en cualquier horario → pedazos más cortos (mínimo 30 min). Lo que no cabe
 se reporta en `horas_sin_ubicar`.
+
+## Herramientas de recordatorios (`tareas.py`)
+
+| Herramienta | Parámetros | Devuelve |
+|-------------|-----------|----------|
+| `crear_tarea` | `titulo` (obligatorio), `fecha` AAAA-MM-DD, `hora`, `notas` | "Tarea creada…". La hora se agrega al título porque Google Tasks no la guarda |
+| `ver_tareas` | `hasta_fecha`, `incluir_completadas` | JSON `[{id, titulo, fecha?, notas?, completada?}]` ordenado por fecha |
+| `completar_tarea` | `tarea_id` | "Tarea completada: …" |
+| `eliminar_tarea` | `tarea_id` | "Tarea eliminada: …" |
+
+Todas usan la lista principal **"Mis tareas"** (`@default`).
 
 ## Funciones de apoyo (no son herramientas del LLM)
 

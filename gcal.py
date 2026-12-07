@@ -11,6 +11,7 @@ SCOPES = [
     "https://www.googleapis.com/auth/calendar",
     # Solo los archivos que crea el propio bot (la hoja de proyectos), no todas tus hojas
     "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/tasks",  # recordatorios sueltos en Google Tasks
 ]
 ZONA = ZoneInfo("America/Bogota")
 NOMBRE_ZONA = "America/Bogota"
@@ -58,6 +59,10 @@ def obtener_servicio():
 
 def obtener_sheets():
     return build("sheets", "v4", credentials=credenciales())
+
+
+def obtener_tasks():
+    return build("tasks", "v1", credentials=credenciales())
 
 
 def calendario_plan(servicio, nombre="Plan IA"):

@@ -48,6 +48,7 @@ flowchart LR
 | `llm.py` | Conexión con el modelo (Gemini u otro proveedor), ciclo de herramientas y transcripción de voz | ✅ |
 | `herramientas.py` | Las 4 herramientas que el LLM puede usar (ver, crear, editar, eliminar) | ✅ |
 | `gcal.py` | Conexión y autenticación con Google (Calendar y la hoja de proyectos); ejecútalo para autorizar | ✅ |
+| `tareas.py` | Recordatorios sueltos en Google Tasks | ✅ |
 | `planning.py` | Planificación semanal: proyectos en Sheets, horas libres, reparto de bloques | ✅ |
 | `proyectos_sheet_id.txt` | ID de tu hoja de proyectos (se crea solo) | ❌ |
 | `requirements.txt` | Lista de librerías con su versión | ✅ |
@@ -101,7 +102,9 @@ Esta es la parte más larga, porque el bot necesita **tu permiso** para tocar tu
 
 1. Entra a **Google Cloud Console** (https://console.cloud.google.com) y crea un **proyecto nuevo**.
 2. **APIs y servicios → Biblioteca** → busca **Google Calendar API** → **Habilitar**. Haz lo mismo con
-   **Google Sheets API** (para la hoja de proyectos de la planificación semanal).
+   **Google Sheets API** (hoja de proyectos) y **Google Tasks API** (recordatorios sueltos).
+   ⚠️ Hazlo en el **mismo proyecto** al que pertenece tu `credentials.json` (su `project_id`), no en el
+   "Default Gemini Project" que crea AI Studio: Google revisa las APIs del proyecto dueño de las credenciales.
 3. Configura la **pantalla de consentimiento de OAuth** (en la consola nueva se llama
    *Google Auth Platform*):
    - Tipo de usuario: **Externo**.
@@ -131,13 +134,13 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 python gcal.py
 ```
 
-- Se abre el navegador → eliges tu cuenta → aceptas los permisos de **Calendar** y de **archivos de
-  Drive creados por esta app** (aparece un aviso de "app no verificada": es normal porque la app es tuya; continúa).
+- Se abre el navegador → eliges tu cuenta → aceptas los permisos de **Calendar**, **Tasks** y
+  **archivos de Drive creados por esta app** (aparece un aviso de "app no verificada": es normal porque la app es tuya; continúa).
 - Se crea `token.json`, el calendario **"Plan IA"** y la hoja **"Agenda Bot - Proyectos"** en tu Google Drive.
   El programa imprime el enlace de la hoja.
 
-> Si ya tenías el bot funcionando antes de la planificación semanal, tu `token.json` no tiene el permiso
-> de la hoja: borra `token.json` y vuelve a ejecutar `python gcal.py`. Si no lo haces, el bot te avisará.
+> Si ya tenías el bot funcionando antes, tu `token.json` puede no tener los permisos nuevos (hoja de
+> proyectos o tareas): borra `token.json` y vuelve a ejecutar `python gcal.py`. Si no lo haces, el bot te avisará.
 
 ### Paso 8 · Encender el bot
 
@@ -224,6 +227,21 @@ PLAN_FIN=20:00
 PLAN_ALMUERZO=12:30-13:30
 ```
 
+### Recordatorios sueltos (Google Tasks)
+
+Para cosas por hacer que no necesitan un bloque de tiempo:
+
+| Quieres… | Dile… |
+|----------|-------|
+| Crear un recordatorio | "Recuérdame llamar a Juan mañana" · "Tengo que escribirle a la profe el viernes" |
+| Ver pendientes | "¿Qué tengo pendiente?" · "¿Qué tareas tengo esta semana?" |
+| Marcar como hecho | "Ya llamé a Juan" |
+| Borrar | "Borra la tarea de comprar el regalo" (te pide confirmación) |
+
+Las tareas quedan en **Mis tareas** de Google y se ven en Google Calendar y en la app **Google Tasks**
+(instálala en el celular para recibir las notificaciones). Google Tasks **no guarda la hora** por la API:
+si das una hora, aparece en el título, por ejemplo "Llamar a Juan (10:00)".
+
 ### Cambiar tu horario habitual
 
 El horario está escrito en el prompt, en `bot.py` (variable `INSTRUCCIONES`, regla "Mi horario habitual…").
@@ -262,6 +280,7 @@ Todo se hace en `.env`; después reinicia el bot. Al arrancar muestra
 | "Falta autorizar Google o el permiso venció" | `token.json` sin el permiso de la hoja, vencido o revocado | Detén el bot, borra `token.json` y ejecuta `python gcal.py` |
 | `Flood control exceeded` / "Telegram pidió esperar" | El bot envió muchos mensajes seguidos y Telegram lo frenó | Nada: el bot espera y reintenta solo. Evita enviar varios mensajes mientras responde |
 | `Bad Gateway` / "Aviso de red con Telegram" | Falla pasajera de los servidores de Telegram o de tu red | Nada: se reintenta solo. Si dura varios minutos, revisa tu conexión |
+| "…API has not been used in project… or it is disabled" | La API (Sheets o Tasks) no está habilitada en el proyecto de tu `credentials.json` | Habilítala en ese proyecto (revisa el `project_id`), espera 1-2 minutos y reintenta |
 | "No encuentro ese plan" | El bot se reinició entre la propuesta y el "sí" | Pide el plan de nuevo |
 | `No module named 'openai'` | Usas otro proveedor sin la librería | `pip install openai` |
 | `Connection refused` con Ollama | Ollama no está abierto | Abre Ollama y revisa `ollama list` |

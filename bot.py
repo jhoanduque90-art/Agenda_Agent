@@ -13,6 +13,7 @@ from telegram.ext import (
 import herramientas
 import llm
 import planning
+import tareas
 
 load_dotenv()
 TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -86,7 +87,18 @@ Planificación semanal por proyectos:
 - Si una fecha límite está vencida o un proyecto no tiene datos clave (horas restantes o fecha límite),
   menciónalo y pregúntame si lo actualizo.
 - Para revisar cómo voy, usa avance_proyectos y compáralo con lo planeado.
-- Si no indico la semana, planea desde el próximo lunes (o desde hoy si te lo pido)."""
+- Si no indico la semana, planea desde el próximo lunes (o desde hoy si te lo pido).
+
+Recordatorios sueltos (Google Tasks):
+- Si te pido recordar algo que no necesita un bloque de tiempo (llamar a alguien, escribir, comprar,
+  enviar algo; frases como "recuérdame", "tengo que", "no olvides"), usa crear_tarea, NO un evento.
+- Si pido un espacio para trabajar en algo o una reunión, eso sí es un evento del calendario.
+  Si no es claro cuál de los dos quiero, pregúntame.
+- Como crear una tarea no afecta mi calendario, si la petición es clara créala directamente y
+  dime en una línea qué creaste y para qué día. Si falta el día y lo necesita, pregúntame.
+- Si doy una hora, pásala en hora y avísame que Google Tasks no guarda la hora (queda en el título).
+- Para "qué tengo pendiente" usa ver_tareas (y ver_eventos si pregunto por la agenda completa).
+- Para marcar hecha una tarea usa completar_tarea. Para borrarla, confírmame cuál antes de eliminar_tarea."""
 
 
 MAX_TELEGRAM = 4000  # Telegram admite hasta 4096 caracteres por mensaje
@@ -146,6 +158,10 @@ HERRAMIENTAS = [
     planning.proponer_plan_semanal,
     planning.agendar_plan,
     planning.avance_proyectos,
+    tareas.crear_tarea,
+    tareas.ver_tareas,
+    tareas.completar_tarea,
+    tareas.eliminar_tarea,
 ]
 
 

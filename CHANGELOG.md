@@ -11,6 +11,18 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 ## [Sin publicar]
 
 ### Agregado
+- **Recordatorios sueltos en Google Tasks** (`tareas.py`, [ADR-008](docs/decisiones/ADR-008-recordatorios-google-tasks.md)):
+  `crear_tarea`, `ver_tareas`, `completar_tarea`, `eliminar_tarea`.
+
+### Cambiado
+- Nuevo permiso de Google `auth/tasks`: hay que volver a autorizar (borrar `token.json` y `python gcal.py`).
+
+### Prompt
+- v6: distinguir pendientes (Tasks) de bloques de tiempo (Calendar) ([prompts/agenda_v6.md](prompts/agenda_v6.md)).
+
+## [0.9.0] - 2026-12-06
+
+### Agregado
 - **Planificación semanal por proyectos** (`planning.py`, [ADR-007](docs/decisiones/ADR-007-planificacion-semanal.md)):
   proyectos en Google Sheets, horas sugeridas calculadas en código, huecos libres sin choques,
   reparto de bloques por preferencia y tamaño, confirmación y agendado con re-verificación.

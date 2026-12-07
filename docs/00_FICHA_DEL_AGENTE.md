@@ -12,12 +12,12 @@
 | **Interfaz** | Telegram: texto y notas de voz |
 | **Modelo (LLM)** | Intercambiable con `LLM_PROVEEDOR` / `LLM_MODELO` ([ADR-006](decisiones/ADR-006-capa-llm-multiproveedor.md)). Por defecto Gemini `gemini-3.5-flash-lite` |
 | **Otros modelos** | Ninguno aparte: el mismo Gemini transcribe las notas de voz |
-| **Herramientas** | Calendario: `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` · Planificación: `ver_proyectos`, `guardar_proyecto`, `horas_libres`, `proponer_plan_semanal`, `agendar_plan`, `avance_proyectos` → [contratos](04_HERRAMIENTAS.md) |
+| **Herramientas** | Calendario: `ver_eventos`, `crear_evento_plan`, `editar_evento`, `eliminar_evento` · Planificación: `ver_proyectos`, `guardar_proyecto`, `horas_libres`, `proponer_plan_semanal`, `agendar_plan`, `avance_proyectos` · Recordatorios: `crear_tarea`, `ver_tareas`, `completar_tarea`, `eliminar_tarea` → [contratos](04_HERRAMIENTAS.md) |
 | **Datos que lee** | Eventos de los calendarios "Principal" y "Plan IA" |
 | **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (reuniones con invitados; editar/borrar, con confirmación) |
 | **Envía correos** | Sí, a través de Google Calendar: invitaciones, cambios y cancelaciones de reuniones con invitados |
 | **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo`, al reiniciar el bot o tras 30 min sin mensajes (`INACTIVIDAD_MIN`) |
-| **Prompt** | [prompts/agenda_v5.md](../prompts/agenda_v5.md) |
+| **Prompt** | [prompts/agenda_v6.md](../prompts/agenda_v6.md) |
 | **Datos de proyectos** | Hoja de Google Sheets "Agenda Bot - Proyectos", creada por el bot (permiso `drive.file`) |
 
 ## Patrones agénticos
@@ -38,7 +38,8 @@
 | Consultar eventos en cualquier rango de fechas | Crear, editar o borrar sin confirmación explícita |
 | Proponer planes dentro de 8:00–20:00 (fuera del almuerzo 12:30–13:30) cuando busca un hueco | Negarse a una hora concreta pedida fuera de ese horario |
 | Crear eventos en "Plan IA" con color y recordatorio | Borrar varios eventos sin listarlos antes |
-| Agendar reuniones virtuales con Google Meet e invitar personas por correo | Inventar o completar un correo que no se le dio |
+| Agendar reuniones virtuales con Google Meet e invitar personas por correo |
+| Crear recordatorios sueltos en Google Tasks ("llamar a Juan mañana") | Crear bloques de calendario para simples pendientes | Inventar o completar un correo que no se le dio |
 | Editar o eliminar eventos tras confirmación | Responder a otros usuarios de Telegram |
 
 ## Limitaciones conocidas

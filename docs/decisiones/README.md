@@ -16,6 +16,7 @@ los ADR dicen *por qué* se hizo así.
 | [ADR-005](ADR-005-oauth-escritorio.md) | OAuth de aplicación de escritorio con `token.json` local | Aceptada |
 | [ADR-006](ADR-006-capa-llm-multiproveedor.md) | Capa `llm.py` para cambiar de proveedor de LLM | Aceptada |
 | [ADR-007](ADR-007-planificacion-semanal.md) | Planificación semanal: el código calcula, el LLM conversa | Aceptada |
+| [ADR-008](ADR-008-recordatorios-google-tasks.md) | Recordatorios sueltos en Google Tasks | Aceptada |
 
 **Cómo agregar una:** copia [ADR-000-plantilla.md](ADR-000-plantilla.md), usa el siguiente número
 y no borres las antiguas: si una decisión cambia, crea un ADR nuevo y marca el viejo como

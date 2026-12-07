@@ -11,6 +11,7 @@
 | Gemini | Enviar texto, audio e historial al modelo | `GEMINI_API_KEY` | Los mensajes salen hacia la API de Google |
 | Otro LLM (opcional) | Enviar texto e historial al modelo | `LLM_API_KEY` | Los mensajes salen hacia ese proveedor (con Ollama no salen de tu PC) |
 | Google Calendar | Lectura y escritura (`auth/calendar`) | OAuth: `credentials.json` + `token.json` | **Todos** tus calendarios: el código limita el uso a "Principal" y "Plan IA" |
+| Google Tasks | Lectura y escritura de tareas (`auth/tasks`) | El mismo OAuth | Todas tus listas de tareas; el código usa solo "Mis tareas" |
 | Google Sheets / Drive | Solo archivos creados por el bot (`auth/drive.file`) | El mismo OAuth | La hoja "Agenda Bot - Proyectos". No ve ni modifica tus otras hojas |
 
 ## Matriz de riesgos
