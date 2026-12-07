@@ -1,7 +1,7 @@
 # ADR-008 · Recordatorios sueltos en Google Tasks
 
 - **Fecha:** 2026-12-06
-- **Estado:** Aceptada
+- **Estado:** Aceptada · Complementada por [ADR-009](ADR-009-avisos-telegram.md) (aviso a la hora por Telegram)
 
 ## Contexto
 El usuario quería recordatorios que no ocupan un bloque de tiempo ("llamar mañana a Juan",

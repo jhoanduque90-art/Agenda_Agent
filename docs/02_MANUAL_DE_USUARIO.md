@@ -49,6 +49,8 @@ flowchart LR
 | `herramientas.py` | Las 4 herramientas que el LLM puede usar (ver, crear, editar, eliminar) | ✅ |
 | `gcal.py` | Conexión y autenticación con Google (Calendar y la hoja de proyectos); ejecútalo para autorizar | ✅ |
 | `tareas.py` | Recordatorios sueltos en Google Tasks | ✅ |
+| `avisos.py` | Avisos por Telegram a la hora de un recordatorio | ✅ |
+| `avisos.json` | Avisos pendientes (se crea solo) | ❌ |
 | `planning.py` | Planificación semanal: proyectos en Sheets, horas libres, reparto de bloques | ✅ |
 | `proyectos_sheet_id.txt` | ID de tu hoja de proyectos (se crea solo) | ❌ |
 | `requirements.txt` | Lista de librerías con su versión | ✅ |
@@ -238,9 +240,14 @@ Para cosas por hacer que no necesitan un bloque de tiempo:
 | Marcar como hecho | "Ya llamé a Juan" |
 | Borrar | "Borra la tarea de comprar el regalo" (te pide confirmación) |
 
-Las tareas quedan en **Mis tareas** de Google y se ven en Google Calendar y en la app **Google Tasks**
-(instálala en el celular para recibir las notificaciones). Google Tasks **no guarda la hora** por la API:
-si das una hora, aparece en el título, por ejemplo "Llamar a Juan (10:00)".
+Las tareas quedan en **Mis tareas** de Google y se ven en Google Calendar y en la app **Google Tasks**.
+
+**Avisos a la hora exacta:** Google Tasks no guarda la hora por la API. Si das una hora
+("recuérdame llamar a Juan mañana a las 10"), la tarea aparece como "Llamar a Juan (10:00)" y además
+**el bot te escribe por Telegram a esa hora**: "⏰ Recordatorio: Llamar a Juan (10:00)".
+- El aviso llega mientras el bot esté encendido; si estaba apagado, llega al encenderlo, marcado como atrasado.
+- Si marcas la tarea como hecha antes, no te avisa. Completarla o borrarla desde el bot cancela el aviso.
+- Los avisos se guardan en `avisos.json` (local, no se sube a git).
 
 ### Cambiar tu horario habitual
 

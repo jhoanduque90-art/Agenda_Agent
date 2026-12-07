@@ -17,7 +17,7 @@
 | **Datos que modifica** | Eventos de "Plan IA" (crear/editar/borrar) y de "Principal" (reuniones con invitados; editar/borrar, con confirmación) |
 | **Envía correos** | Sí, a través de Google Calendar: invitaciones, cambios y cancelaciones de reuniones con invitados |
 | **Memoria** | Historial de la conversación en RAM; se borra con `/nuevo`, al reiniciar el bot o tras 30 min sin mensajes (`INACTIVIDAD_MIN`) |
-| **Prompt** | [prompts/agenda_v6.md](../prompts/agenda_v6.md) |
+| **Prompt** | [prompts/agenda_v7.md](../prompts/agenda_v7.md) |
 | **Datos de proyectos** | Hoja de Google Sheets "Agenda Bot - Proyectos", creada por el bot (permiso `drive.file`) |
 
 ## Patrones agénticos
@@ -39,7 +39,7 @@
 | Proponer planes dentro de 8:00–20:00 (fuera del almuerzo 12:30–13:30) cuando busca un hueco | Negarse a una hora concreta pedida fuera de ese horario |
 | Crear eventos en "Plan IA" con color y recordatorio | Borrar varios eventos sin listarlos antes |
 | Agendar reuniones virtuales con Google Meet e invitar personas por correo |
-| Crear recordatorios sueltos en Google Tasks ("llamar a Juan mañana") | Crear bloques de calendario para simples pendientes | Inventar o completar un correo que no se le dio |
+| Crear recordatorios sueltos en Google Tasks ("llamar a Juan mañana"), con aviso por Telegram a la hora indicada | Crear bloques de calendario para simples pendientes | Inventar o completar un correo que no se le dio |
 | Editar o eliminar eventos tras confirmación | Responder a otros usuarios de Telegram |
 
 ## Limitaciones conocidas
@@ -47,5 +47,5 @@
 - La confirmación antes de actuar está definida en el **prompt**; depende de que el modelo la respete.
 - La memoria se pierde al reiniciar el bot o tras 30 minutos de inactividad (una propuesta pendiente hay que repetirla).
 - Solo entiende notas de voz de Telegram (no archivos de audio adjuntos ni imágenes).
-- Funciona mientras el computador donde corre esté encendido.
+- Funciona mientras el computador donde corre esté encendido; los avisos de recordatorios llegan atrasados si el bot estaba apagado.
 - Zona horaria fija: `America/Bogota`.

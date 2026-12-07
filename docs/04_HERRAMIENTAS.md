@@ -134,10 +134,10 @@ se reporta en `horas_sin_ubicar`.
 
 | Herramienta | Parámetros | Devuelve |
 |-------------|-----------|----------|
-| `crear_tarea` | `titulo` (obligatorio), `fecha` AAAA-MM-DD, `hora`, `notas` | "Tarea creada…". La hora se agrega al título porque Google Tasks no la guarda |
-| `ver_tareas` | `hasta_fecha`, `incluir_completadas` | JSON `[{id, titulo, fecha?, notas?, completada?}]` ordenado por fecha |
-| `completar_tarea` | `tarea_id` | "Tarea completada: …" |
-| `eliminar_tarea` | `tarea_id` | "Tarea eliminada: …" |
+| `crear_tarea` | `titulo` (obligatorio), `fecha` AAAA-MM-DD, `hora` HH:MM, `notas` | "Tarea creada…". Con hora (requiere fecha): la agrega al título y programa un aviso por Telegram; si la hora ya pasó, no programa el aviso |
+| `ver_tareas` | `hasta_fecha`, `incluir_completadas` | JSON `[{id, titulo, fecha?, notas?, completada?, aviso_telegram?}]` ordenado por fecha |
+| `completar_tarea` | `tarea_id` | "Tarea completada: …" (cancela su aviso por Telegram) |
+| `eliminar_tarea` | `tarea_id` | "Tarea eliminada: …" (cancela su aviso por Telegram) |
 
 Todas usan la lista principal **"Mis tareas"** (`@default`).
 

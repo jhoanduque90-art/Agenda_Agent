@@ -14,11 +14,16 @@ Categorías: **Agregado** · **Cambiado** · **Corregido** · **Eliminado** · *
 - **Recordatorios sueltos en Google Tasks** (`tareas.py`, [ADR-008](docs/decisiones/ADR-008-recordatorios-google-tasks.md)):
   `crear_tarea`, `ver_tareas`, `completar_tarea`, `eliminar_tarea`.
 
+- **Avisos por Telegram a la hora exacta** de un recordatorio (`avisos.py`, [ADR-009](docs/decisiones/ADR-009-avisos-telegram.md)):
+  se guardan en `avisos.json`, se revisan cada 30 s, llegan atrasados si el bot estaba apagado y se
+  cancelan al completar o eliminar la tarea.
+
 ### Cambiado
 - Nuevo permiso de Google `auth/tasks`: hay que volver a autorizar (borrar `token.json` y `python gcal.py`).
 
 ### Prompt
 - v6: distinguir pendientes (Tasks) de bloques de tiempo (Calendar) ([prompts/agenda_v6.md](prompts/agenda_v6.md)).
+- v7: aviso por Telegram cuando el recordatorio tiene hora ([prompts/agenda_v7.md](prompts/agenda_v7.md)).
 
 ## [0.9.0] - 2026-12-06
 

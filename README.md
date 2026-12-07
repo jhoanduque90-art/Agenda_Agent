@@ -12,7 +12,7 @@ consulta tu **Google Calendar**, te propone un plan y lo agenda cuando lo confir
 - 🎤 Entender notas de voz.
 - ✏️ Crear, mover y eliminar eventos, siempre pidiendo confirmación antes.
 - 👥 Agendar reuniones virtuales con **Google Meet** e invitar personas por su correo (Google les envía la invitación con el enlace).
-- ✅ Crear recordatorios sueltos en Google Tasks ("recuérdame llamar a Juan mañana").
+- ✅ Crear recordatorios sueltos en Google Tasks ("recuérdame llamar a Juan mañana a las 10"), con aviso por Telegram a la hora exacta.
 - 📊 Planear tu semana por proyectos: recomienda horas según prioridad y fecha límite, busca los huecos y agenda los bloques.
 - 🎨 Poner colores por categoría y recordatorios.
 
@@ -50,7 +50,7 @@ La configuración completa (Telegram, Gemini y Google Cloud) está en el
 | [Riesgos y permisos](docs/05_RIESGOS_Y_PERMISOS.md) | Qué puede tocar el agente y cómo se controla |
 | [Decisiones (ADR)](docs/decisiones/) | Por qué se eligió cada tecnología o diseño |
 | [Casos de prueba](docs/evals/casos_de_prueba.md) | Cómo debe comportarse el agente ante cada situación |
-| [Prompt del agente](prompts/agenda_v6.md) | Instrucciones del sistema, versionadas |
+| [Prompt del agente](prompts/agenda_v7.md) | Instrucciones del sistema, versionadas |
 | [CHANGELOG](CHANGELOG.md) | Historial de cambios |
 
 ## Tecnologías

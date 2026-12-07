@@ -17,6 +17,7 @@ los ADR dicen *por qué* se hizo así.
 | [ADR-006](ADR-006-capa-llm-multiproveedor.md) | Capa `llm.py` para cambiar de proveedor de LLM | Aceptada |
 | [ADR-007](ADR-007-planificacion-semanal.md) | Planificación semanal: el código calcula, el LLM conversa | Aceptada |
 | [ADR-008](ADR-008-recordatorios-google-tasks.md) | Recordatorios sueltos en Google Tasks | Aceptada |
+| [ADR-009](ADR-009-avisos-telegram.md) | Avisos a la hora exacta por Telegram | Aceptada |
 
 **Cómo agregar una:** copia [ADR-000-plantilla.md](ADR-000-plantilla.md), usa el siguiente número
 y no borres las antiguas: si una decisión cambia, crea un ADR nuevo y marca el viejo como

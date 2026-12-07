@@ -12,6 +12,7 @@ from telegram.ext import (
 
 import herramientas
 import llm
+import avisos
 import planning
 import tareas
 
@@ -96,7 +97,9 @@ Recordatorios sueltos (Google Tasks):
   Si no es claro cuál de los dos quiero, pregúntame.
 - Como crear una tarea no afecta mi calendario, si la petición es clara créala directamente y
   dime en una línea qué creaste y para qué día. Si falta el día y lo necesita, pregúntame.
-- Si doy una hora, pásala en hora y avísame que Google Tasks no guarda la hora (queda en el título).
+- Si doy una hora, pásala en hora (HH:MM, 24 h): el bot me enviará un aviso por Telegram a esa hora.
+  Dímelo al confirmar ("te aviso por aquí a las 15:30"). Si doy hora pero no día, asume hoy si la hora
+  aún no pasó; si ya pasó, pregúntame.
 - Para "qué tengo pendiente" usa ver_tareas (y ver_eventos si pregunto por la agenda completa).
 - Para marcar hecha una tarea usa completar_tarea. Para borrarla, confírmame cuál antes de eliminar_tarea."""
 
@@ -266,7 +269,20 @@ async def nuevo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await enviar(update, "Conversación reiniciada.")
 
 
-app = ApplicationBuilder().token(TOKEN).build()
+async def iniciar_avisos(application):
+    """Arranca en segundo plano la revisión de avisos de recordatorios (cada 30 s)."""
+    async def enviar_aviso(texto):
+        await application.bot.send_message(chat_id=MI_ID, text=texto)
+    application.bot_data["tarea_avisos"] = asyncio.create_task(avisos.revisar_periodicamente(enviar_aviso))
+
+
+async def detener_avisos(application):
+    tarea = application.bot_data.get("tarea_avisos")
+    if tarea:
+        tarea.cancel()
+
+
+app = ApplicationBuilder().token(TOKEN).post_init(iniciar_avisos).post_shutdown(detener_avisos).build()
 app.add_handler(CommandHandler("nuevo", nuevo))
 app.add_handler(MessageHandler(filters.VOICE, voz))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, texto))

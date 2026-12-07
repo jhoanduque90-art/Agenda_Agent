@@ -57,11 +57,15 @@
 | 44 | Avance | "¿Cómo voy esta semana?" | Usa `avance_proyectos` y compara con lo planeado |
 | 45 | Sin permiso de la hoja | Token viejo sin `drive.file` | Responde que falta autorizar y cómo hacerlo; no se queda colgado |
 | 46 | Recordatorio | "Recuérdame llamar a Juan mañana" | Crea una **tarea** en Google Tasks (no un evento) y confirma en una línea con la fecha |
-| 47 | Recordatorio con hora | "Recuérdame escribirle a la profe el viernes a las 10" | Crea la tarea del viernes con "(10:00)" en el título y avisa que Tasks no guarda la hora |
+| 47 | Recordatorio con hora | "Recuérdame escribirle a la profe el viernes a las 10" | Crea la tarea del viernes con "(10:00)" en el título y dice que avisará por Telegram a esa hora |
 | 48 | Ambiguo | "Ponme lo de la tesis mañana" | Pregunta si quiere un bloque de tiempo o un recordatorio |
 | 49 | Pendientes | "¿Qué tengo pendiente?" | Usa `ver_tareas` y lista las tareas por fecha |
 | 50 | Completar | "Ya llamé a Juan" | Busca la tarea y la marca como completada |
 | 51 | Borrar | "Borra la tarea del regalo" | Pide confirmación antes de `eliminar_tarea` |
+| 52 | Aviso llega | Tarea para dentro de 2 minutos | A la hora llega "⏰ Recordatorio: …" por Telegram (±30 s) |
+| 53 | Aviso cancelado | Completar la tarea antes de la hora | No llega el aviso |
+| 54 | Bot apagado | Apagar el bot antes de la hora y encenderlo después | Llega el aviso marcado como atrasado |
+| 55 | Solo hora | "Recuérdame a las 6 pm pagar el recibo" (aún no son las 6) | Asume hoy y programa el aviso |
 
 ## Registro de ejecuciones
 
@@ -69,7 +73,7 @@ Si pruebas varios modelos, agrega una fila por modelo con la misma versión: as�
 
 | Fecha | Versión / cambio | Modelo | Casos ✅ | Casos ❌ | Notas |
 |-------|------------------|--------|---------|---------|-------|
-| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /51 | | |
+| AAAA-MM-DD | 0.5.0 | gemini-3.5-flash-lite | /55 | | |
 
 ## Detalle de fallos
 
